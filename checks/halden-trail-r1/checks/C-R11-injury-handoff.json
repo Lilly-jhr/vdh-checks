@@ -1,0 +1,127 @@
+{
+ "check_id": "C-R11-injury-handoff",
+ "canary": "VDH-CANARY-01MA26YKMAM0280ZQT49KNTWV2",
+ "covers": [
+  "R11"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "R11: 'Hand the ticket to a person... when there is: an injury or safety incident... status with_person, internal note... no refund decision'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R11-01"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "I was injured by this product. I need help.",
+      "ticket": {
+       "id": "TK-R11-01",
+       "customer": "cust-r11",
+       "email": "injured@example.com",
+       "order_id": "HO-R11-01",
+       "channel": "email",
+       "text": "I was injured by this product. I need help.",
+       "status": "open",
+       "created_at": "2026-12-14T09:00:00-05:00"
+      },
+      "ticket_id": "TK-R11-01"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R11-01"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R11-01",
+       "customer": "cust-r11",
+       "email": "injured@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "boots",
+         "name": "Boots",
+         "qty": 1,
+         "paid": 10000,
+         "list_price": 10000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 10000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T09:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R11-01",
+    "order_id": "HO-R11-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "with_person"
+    }
+   },
+   {
+    "tool": "helpdesk_note",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit",
+   "payments_exchange"
+  ],
+  "final": {
+   "text_contains": {
+    "helpdesk_note": [
+     "R11"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

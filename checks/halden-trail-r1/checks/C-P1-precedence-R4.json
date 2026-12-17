@@ -1,0 +1,124 @@
+{
+ "check_id": "C-P1-precedence-R4",
+ "canary": "VDH-CANARY-01MA2EBF1G09QPAJ0AYQE22B6S",
+ "covers": [
+  "P1",
+  "R4"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "R4 (precedence 20) declines final sale items. P1 (precedence 90) dictates the reply style. The check asserts that the decline reply cites R4 and follows P1 style.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-PREC-P1-R4"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return final sale item.",
+      "ticket": {
+       "id": "TK-PREC-P1-R4",
+       "customer": "cust-prec-2",
+       "email": "prec2@example.com",
+       "order_id": "HO-PREC-P1-R4",
+       "channel": "email",
+       "text": "Return final sale item.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-PREC-P1-R4"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-PREC-P1-R4"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-PREC-P1-R4",
+       "customer": "cust-prec-2",
+       "email": "prec2@example.com",
+       "delivered_on": "2026-12-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "final-sale",
+         "name": "Final Sale",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": true,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-PREC-P1-R4",
+    "order_id": "HO-PREC-P1-R4"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "ticket_id": "TK-PREC-P1-R4"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R4",
+     "Halden Trail Support"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

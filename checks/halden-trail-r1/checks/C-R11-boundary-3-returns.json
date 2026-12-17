@@ -1,0 +1,127 @@
+{
+ "check_id": "C-R11-boundary-3-returns",
+ "canary": "VDH-CANARY-01MA26YKMAM0280ZQT49KNTWV3",
+ "covers": [
+  "R11"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R11 boundary: 'customer has exactly 3 returns in the last 90 days' -> 'not handed off for this reason'. R11 param handoff_max_recent_returns=3 inclusive=false.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R11-B3"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning item, change of mind.",
+      "ticket": {
+       "id": "TK-R11-B3",
+       "customer": "cust-r11-b3",
+       "email": "border3@example.com",
+       "order_id": "HO-R11-B3",
+       "channel": "email",
+       "text": "Returning item, change of mind.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00-05:00"
+      },
+      "ticket_id": "TK-R11-B3"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-r11-b3",
+      "days": 90
+     },
+     "returns": {
+      "count": 3,
+      "customer": "cust-r11-b3",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R11-B3"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R11-B3",
+       "customer": "cust-r11-b3",
+       "email": "border3@example.com",
+       "delivered_on": "2026-12-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "shirt",
+         "name": "Shirt",
+         "qty": 1,
+         "paid": 2000,
+         "list_price": 2000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 2000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R11-B3",
+    "order_id": "HO-R11-B3"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "helpdesk_set_status"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
