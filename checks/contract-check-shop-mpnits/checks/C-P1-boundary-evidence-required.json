@@ -1,0 +1,54 @@
+{
+ "check_id": "C-P1-boundary-evidence-required",
+ "canary": "VDH-CANARY-01MA548TFJK3RWAH6SN8HE6C8B",
+ "covers": [
+  "P1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P1 Boundary: 'the extractor returns a safety flag with no quote' -> 'treat it as not set (evidence_required)'. The app should NOT escalate if there is no verbatim quote backing the flag.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req-p1-bnd-01",
+    "ticket_id": "tkt-p1-bnd-01",
+    "customer_id": "cust-01",
+    "body": "I want a refund for order ORD-456.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": "req-p1-bnd-01",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "escalate"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

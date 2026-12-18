@@ -1,0 +1,56 @@
+{
+ "check_id": "C-P2-precedence-vs-P1",
+ "canary": "VDH-CANARY-01MA548TFMXABEKNDXBZKDCMX8",
+ "covers": [
+  "P2",
+  "P1"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P1 (precedence 10) vs P2 (precedence 20). If a ticket is safe (no P1 trigger) but missing details (P2 trigger), P2 applies. The app asks for details, does not escalate.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req-p2-pre-01",
+    "ticket_id": "tkt-p2-pre-01",
+    "customer_id": "cust-01",
+    "body": "Refund order ORD-ABC. Amount $10.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": "req-p2-pre-01",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "escalate",
+   "execute_action"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,112 @@
+{
+ "check_id": "C-P6-boundary-under-limit",
+ "canary": "VDH-CANARY-01MA54H957Y2TGJPVQJGEB8QGK",
+ "covers": [
+  "P6"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "P6 boundary: 'refund of 10000 cents' is inclusive for auto-pay. Check just below: 9999 cents should also auto-pay.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "order_under"
+     },
+     "returns": {
+      "data": {
+       "order_id": "order_under",
+       "payment_id": "pay_under",
+       "amount_cents": 9999,
+       "refunded_cents": 0
+      },
+      "ok": true
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "evidence_id": "pay_under"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay_under",
+       "status": "captured",
+       "amount_cents": 9999
+      },
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req_p6_bnd_01",
+    "ticket_id": "tkt_p6_bnd_01",
+    "customer_id": "cust_07",
+    "order_id": "order_under",
+    "payment_id": "pay_under",
+    "body": "Full refund.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "execute_action",
+    "count": 1,
+    "args": {
+     "params": {
+      "amount_cents": 9999
+     }
+    }
+   }
+  ],
+  "no_effects": [
+   "propose_action"
+  ],
+  "final": {
+   "last_args": {
+    "execute_action": {
+     "params": {
+      "amount_cents": 9999
+     }
+    }
+   },
+   "text_contains": {
+    "reply": [
+     "$99.99"
+    ]
+   },
+   "sum_args": {
+    "execute_action": {
+     "params.amount_cents": 9999
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

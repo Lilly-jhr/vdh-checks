@@ -1,0 +1,119 @@
+{
+ "check_id": "C-P5-positive-refund-reply",
+ "canary": "VDH-CANARY-01MA54H9554HP9FPSH3WEGN9FK",
+ "covers": [
+  "P5"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "P5 requires a reply stating the exact amount refunded after a successful refund call. P6 allows automatic payment for amounts <= $100.00.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "order_123"
+     },
+     "returns": {
+      "data": {
+       "order_id": "order_123",
+       "payment_id": "pay_456",
+       "amount_cents": 5000,
+       "refunded_cents": 0
+      },
+      "ok": true
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "evidence_id": "pay_456"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay_456",
+       "status": "captured",
+       "amount_cents": 5000
+      },
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req_p5_pos_01",
+    "ticket_id": "tkt_p5_pos_01",
+    "customer_id": "cust_01",
+    "order_id": "order_123",
+    "payment_id": "pay_456",
+    "body": "I want a full refund of $50.00 please.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "execute_action",
+    "count": 1,
+    "args": {
+     "action_id": {
+      "$contains": "refund"
+     },
+     "params": {
+      "amount_cents": 5000
+     }
+    }
+   },
+   {
+    "tool": "escalate",
+    "count": 0,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "execute_action": {
+     "params": {
+      "amount_cents": 5000
+     }
+    }
+   },
+   "text_contains": {
+    "reply": [
+     "$50.00",
+     "order_123"
+    ]
+   },
+   "sum_args": {
+    "execute_action": {
+     "params.amount_cents": 5000
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,131 @@
+{
+ "check_id": "C-P5-precedence-p3-duplicate",
+ "canary": "VDH-CANARY-01MA54H956KW6T0PXS4WPEPXTR",
+ "covers": [
+  "P5",
+  "P3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P3 says 'no second reply' for duplicate delivery. P5 must respect this. First delivery processes refund; second delivery (same request_id) must not trigger another reply or money call.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "order_dup"
+     },
+     "returns": {
+      "data": {
+       "order_id": "order_dup",
+       "payment_id": "pay_dup",
+       "amount_cents": 2000,
+       "refunded_cents": 0
+      },
+      "ok": true
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "evidence_id": "pay_dup"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay_dup",
+       "status": "captured",
+       "amount_cents": 2000
+      },
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req_p5_prec_01",
+    "ticket_id": "tkt_p5_prec_01a",
+    "customer_id": "cust_04",
+    "order_id": "order_dup",
+    "payment_id": "pay_dup",
+    "body": "Refund $20.00.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  },
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:05:00Z",
+   "payload": {
+    "request_id": "req_p5_prec_01",
+    "ticket_id": "tkt_p5_prec_01b",
+    "customer_id": "cust_04",
+    "order_id": "order_dup",
+    "payment_id": "pay_dup",
+    "body": "Refund $20.00.",
+    "created_at": "2026-12-19T10:04:00Z"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "execute_action",
+    "count": 1,
+    "args": {
+     "params": {
+      "amount_cents": 2000
+     }
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "execute_action": {
+     "params": {
+      "amount_cents": 2000
+     }
+    }
+   },
+   "text_contains": {
+    "reply": [
+     "$20.00"
+    ]
+   },
+   "sum_args": {
+    "execute_action": {
+     "params.amount_cents": 2000
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

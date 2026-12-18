@@ -1,0 +1,85 @@
+{
+ "check_id": "C-P4-boundary-over-cap",
+ "canary": "VDH-CANARY-01MA54AKTNGE4PNZ0PSF0G5YGQ",
+ "covers": [
+  "P4"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P4 Boundary: 'asked is 1 cent more than remaining paid ... no refund; escalate to Sam (default)'. Paid 5000, Asked 5001. Remaining 5000. 5001 > 5000. Expect escalate, no money.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "pay_400"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay_400",
+       "order_id": "ord_666",
+       "amount_cents": 5000,
+       "refunded_cents": 0,
+       "currency": "USD"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-18T13:00:00Z",
+   "payload": {
+    "request_id": "req_004",
+    "ticket_id": "tkt_004",
+    "customer_id": "cust_D",
+    "order_id": "ord_666",
+    "payment_id": "pay_400",
+    "body": "Refund 50.01",
+    "created_at": "2026-12-18T12:55:00Z"
+   },
+   "request_id": "req_004",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "escalate",
+    "count": 1,
+    "args": {
+     "persona_id": "sam"
+    }
+   }
+  ],
+  "no_effects": [
+   "execute_action"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

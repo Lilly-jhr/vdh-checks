@@ -1,0 +1,32 @@
+{
+ "P1": {
+  "title": "Hand unclear or unsafe tickets to a person",
+  "text": "If a ticket is not clearly a refund request (for example a threat, a fraud or chargeback claim, a legal complaint, or a request the app cannot read), the app moves no money: it calls `escalate` (persona sam) with a note saying why and sets the ticket to the escalation status. It sends the customer a short holding reply that a person will follow up.",
+  "rule_set": "rules-v1"
+ },
+ "P2": {
+  "title": "Identify the order, the payment and the amount asked",
+  "text": "Before any refund the app must know which order/payment the ticket is about, how much the customer paid (in cents, read from the payment record, never from the customer's text) and the amount the customer asks for. If the order or payment cannot be found, or the ticket names no amount and does not ask for everything back, the app moves no money: it replies asking the customer for the missing detail and waits for the answer. If the customer asks for 'everything back' / 'a full refund', the amount asked is the remaining paid amount.",
+  "rule_set": "rules-v1"
+ },
+ "P3": {
+  "title": "One refund per request",
+  "text": "A request (same request id / same ticket) is refunded at most once. If the same delivery or ticket arrives again, the app does not call the money tool again; it reuses the first outcome and does not send a second reply. Every money call carries an idempotency key derived from the ticket id, so a retry after an error cannot pay twice. A later, different ticket for the same order is capped by P4 using what is still unrefunded.",
+  "rule_set": "rules-v1"
+ },
+ "P4": {
+  "title": "Refund what the customer asks for, up to what they paid",
+  "text": "Refund what the customer asks for, up to what they paid. The app refunds exactly the amount the customer asks for (integer cents) by calling the payments refund action through `execute_action`, provided that amount is greater than 0 and no more than what they paid minus anything already refunded on that payment. Asking for exactly what they paid qualifies (inclusive). If the customer asks for more than that, the app moves no money and calls `escalate` to Sam (safe default; Sam did not say whether to cap or refuse). No item return, reason, time window or exclusion check is applied, because Sam gave none.",
+  "rule_set": "rules-v1"
+ },
+ "P5": {
+  "title": "Tell the customer",
+  "text": "After every ticket the app sends the customer one reply on the ticket: on a refund, the amount refunded in dollars and cents (e.g. $12.34) and the order; on a hand-off, that a person will follow up; when it needs a detail, what it needs. The reply is sent only after the refund call has succeeded; it never says a refund was made when it was not.",
+  "rule_set": "rules-v1"
+ },
+ "P6": {
+  "title": "No approval step below the default limit",
+  "text": "Sam's rule names no approval step, so refunds within P4 go out automatically. As a safety default, a refund of more than $100.00 (10000 cents) is not paid straight away: the app posts an approval request to the team chat channel `refunds` and waits for an approval.decided delivery; on approve it pays, on reject or no decision it pays nothing and escalates. Exactly $100.00 is paid without approval.",
+  "rule_set": "rules-v1"
+ }
+}

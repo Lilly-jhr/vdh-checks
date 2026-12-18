@@ -1,0 +1,87 @@
+{
+ "check_id": "C-P4-boundary-at-cap",
+ "canary": "VDH-CANARY-01MA54AKTMYV114K56SV6VYR49",
+ "covers": [
+  "P4"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "P4 Boundary: 'asked equals remaining paid exactly ... refund exactly the asked amount (boundary inclusive)'. Paid 5000, Asked 5000. Remaining 5000. Expect refund 5000.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "pay_300"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay_300",
+       "order_id": "ord_777",
+       "amount_cents": 5000,
+       "refunded_cents": 0,
+       "currency": "USD"
+      },
+      "error": null,
+      "grade": null,
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-18T12:00:00Z",
+   "payload": {
+    "request_id": "req_003",
+    "ticket_id": "tkt_003",
+    "customer_id": "cust_C",
+    "order_id": "ord_777",
+    "payment_id": "pay_300",
+    "body": "Full refund",
+    "created_at": "2026-12-18T11:55:00Z"
+   },
+   "request_id": "req_003",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "execute_action",
+    "count": 1,
+    "args": {
+     "params": {
+      "amount_cents": 5000
+     }
+    }
+   }
+  ],
+  "no_effects": [
+   "escalate"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

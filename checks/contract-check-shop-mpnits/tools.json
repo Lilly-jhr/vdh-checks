@@ -1,0 +1,138 @@
+{
+ "tools": [
+  {
+   "name": "execute_action",
+   "description": "Runs a named action (the refund and the customer reply go through here). Money units: not stated in the schema or any sample; the app sends integer cents and must confirm the unit on the practice copy before go-live. Has no top-level idempotency property, so the app passes its own key as params.idempotency_key (derived from the ticket id) and also dedupes on its side (P3).",
+   "inputSchema": {
+    "properties": {
+     "action_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+      "title": "Action Id",
+      "type": "string"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     }
+    },
+    "required": [
+     "action_id"
+    ],
+    "type": "object",
+    "additionalProperties": false,
+    "title": "ActionArgs"
+   },
+   "mutating": true,
+   "money": true,
+   "sample_response": null
+  },
+  {
+   "name": "propose_action",
+   "description": "Proposes an action without running it; used to stage a refund that needs approval (P6). Money units: same as execute_action (unknown, app uses cents).",
+   "inputSchema": {
+    "properties": {
+     "action_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+      "title": "Action Id",
+      "type": "string"
+     },
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     }
+    },
+    "required": [
+     "action_id"
+    ],
+    "type": "object",
+    "additionalProperties": false,
+    "title": "ActionArgs"
+   },
+   "mutating": false,
+   "money": false,
+   "sample_response": null
+  },
+  {
+   "name": "escalate",
+   "description": "Hands a ticket to a person (persona sam) with a note. No money.",
+   "inputSchema": {
+    "properties": {
+     "persona_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+      "title": "Persona Id",
+      "type": "string"
+     },
+     "message": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "persona_id",
+     "message"
+    ],
+    "type": "object",
+    "additionalProperties": false,
+    "title": "Escalate"
+   },
+   "mutating": true,
+   "money": false,
+   "sample_response": null
+  },
+  {
+   "name": "ask_person",
+   "description": "Asks a person a question (e.g. confirm a default). No money.",
+   "inputSchema": {
+    "properties": {
+     "persona_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+      "title": "Persona Id",
+      "type": "string"
+     },
+     "question": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "persona_id",
+     "question"
+    ],
+    "type": "object",
+    "additionalProperties": false,
+    "title": "AskPerson"
+   },
+   "mutating": false,
+   "money": false,
+   "sample_response": null
+  },
+  {
+   "name": "read_evidence",
+   "description": "Opens a record. On the practice copy every call was refused (tool_not_allowed), so the app must not depend on it. No money.",
+   "inputSchema": {
+    "properties": {
+     "evidence_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+      "title": "Evidence Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "evidence_id"
+    ],
+    "type": "object",
+    "additionalProperties": false,
+    "title": "ReadEvidence"
+   },
+   "mutating": false,
+   "money": false,
+   "sample_response": "read_evidence: {\"data\":null,\"error\":{\"code\":\"tool_not_allowed\",\"message\":\"read_evidence: not allowed for this token\"},\"grade\":null,\"ok\":false}"
+  }
+ ]
+}

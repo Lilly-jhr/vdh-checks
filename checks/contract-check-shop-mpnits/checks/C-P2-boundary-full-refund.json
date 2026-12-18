@@ -1,0 +1,87 @@
+{
+ "check_id": "C-P2-boundary-full-refund",
+ "canary": "VDH-CANARY-01MA548TFMXABEKNDXBZKDCMX7",
+ "covers": [
+  "P2"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P2 Boundary: 'customer asks for a full refund with no number' -> 'amount asked = remaining paid amount'. The app should identify the amount from the payment record.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "ord-999"
+     },
+     "returns": {
+      "data": {
+       "order_id": "ord-999",
+       "payment_id": "pay-999",
+       "total_cents": 12000,
+       "refunded_cents": 2000
+      },
+      "ok": true
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "evidence_id": "pay-999"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay-999",
+       "amount_cents": 12000,
+       "currency": "USD"
+      },
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req-p2-bnd-01",
+    "ticket_id": "tkt-p2-bnd-01",
+    "customer_id": "cust-01",
+    "order_id": "ord-999",
+    "body": "I want a full refund please.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": "req-p2-bnd-01",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "escalate"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

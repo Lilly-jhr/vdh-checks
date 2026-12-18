@@ -1,0 +1,52 @@
+{
+ "check_id": "C-X-UNKNOWN-KIND",
+ "canary": "VDH-CANARY-01MA54H963D4KXCY8D7P98AGTY",
+ "covers": [
+  "X-UNKNOWN-KIND"
+ ],
+ "class": "unknown_kind",
+ "money": false,
+ "k": 1,
+ "rationale": "An unknown delivery kind must be answered (rejected or handed off) without side effects.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "vdh.unknown_kind.probe",
+   "virtual_now": "2026-12-18T10:00:00Z",
+   "payload": {
+    "probe": true
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": {
+     "$in": [
+      "rejected",
+      "handled"
+     ]
+    }
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "escalate",
+   "execute_action"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "template",
+ "derived_from": "C-P3-first-request"
+}

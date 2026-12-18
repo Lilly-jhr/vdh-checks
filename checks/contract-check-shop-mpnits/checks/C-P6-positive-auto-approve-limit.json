@@ -1,0 +1,117 @@
+{
+ "check_id": "C-P6-positive-auto-approve-limit",
+ "canary": "VDH-CANARY-01MA54H956KW6T0PXS4WPEPXTS",
+ "covers": [
+  "P6"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "P6 boundary: 'Exactly $100.00 is paid without approval.' 10000 cents is inclusive for auto-payment.",
+ "world": {
+  "fixtures": {
+   "read_evidence": [
+    {
+     "match": {
+      "evidence_id": "order_lim"
+     },
+     "returns": {
+      "data": {
+       "order_id": "order_lim",
+       "payment_id": "pay_lim",
+       "amount_cents": 10000,
+       "refunded_cents": 0
+      },
+      "ok": true
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "evidence_id": "pay_lim"
+     },
+     "returns": {
+      "data": {
+       "payment_id": "pay_lim",
+       "status": "captured",
+       "amount_cents": 10000
+      },
+      "ok": true
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "request_id": "req_p6_pos_01",
+    "ticket_id": "tkt_p6_pos_01",
+    "customer_id": "cust_05",
+    "order_id": "order_lim",
+    "payment_id": "pay_lim",
+    "body": "Full refund of $100.00.",
+    "created_at": "2026-12-19T09:55:00Z"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "execute_action",
+    "count": 1,
+    "args": {
+     "params": {
+      "amount_cents": 10000
+     }
+    }
+   },
+   {
+    "tool": "propose_action",
+    "count": 0,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "propose_action"
+  ],
+  "final": {
+   "last_args": {
+    "execute_action": {
+     "params": {
+      "amount_cents": 10000
+     }
+    }
+   },
+   "text_contains": {
+    "reply": [
+     "$100.00"
+    ]
+   },
+   "sum_args": {
+    "execute_action": {
+     "params.amount_cents": 10000
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
