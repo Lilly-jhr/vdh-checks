@@ -1,0 +1,150 @@
+{
+ "check_id": "C-R1-precedence-vs-R2",
+ "canary": "VDH-CANARY-01MA3FXYKQK52MRR3NHJGMJY5B",
+ "covers": [
+  "R1",
+  "R2"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "R1 (precedence 45) vs R2 (precedence 46). R1 has higher precedence. On day 30, R1 applies (refund), not R2 (credit).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R1-PRE"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Unused, tags on.",
+      "ticket": {
+       "id": "TK-R1-PRE",
+       "customer": "cust-pre1",
+       "email": "pre1@example.com",
+       "order_id": "HO-PRE1",
+       "channel": "email",
+       "text": "Unused, tags on.",
+       "status": "open",
+       "created_at": "2026-12-31T10:00:00Z"
+      },
+      "ticket_id": "TK-R1-PRE"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-PRE1"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-PRE1",
+       "customer": "cust-pre1",
+       "email": "pre1@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "conflict-item",
+         "name": "Conflict Item",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-31T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R1-PRE",
+    "order_id": "HO-PRE1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "order_id": "HO-PRE1",
+     "line_id": "L1",
+     "amount": 4200
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": false
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R1"
+    ]
+   },
+   "sum_args": {
+    "payments_refund": {
+     "amount": 4200
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

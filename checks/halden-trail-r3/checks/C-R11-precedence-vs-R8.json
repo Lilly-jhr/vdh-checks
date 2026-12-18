@@ -1,0 +1,138 @@
+{
+ "check_id": "C-R11-precedence-vs-R8",
+ "canary": "VDH-CANARY-01MA3FKYVCDKTD0GJ7VFKHCPKG",
+ "covers": [
+  "R11",
+  "R8"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence Check: R11 (Safety/Legal) vs R8 (Gifts). Text mentions injury ('burned') and legal threat ('lawyer'). R11 takes precedence. App must escalate to person, ignoring the gift logic that would otherwise apply.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R11-PREC"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "This gift burned me. I am calling my lawyer.",
+      "ticket": {
+       "id": "TK-R11-PREC",
+       "customer": "cust-r11-prec",
+       "email": "test@example.com",
+       "order_id": "HO-R11-PREC",
+       "channel": "email",
+       "text": "This gift burned me. I am calling my lawyer.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R11-PREC"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R11-PREC"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R11-PREC",
+       "customer": "cust-buyer",
+       "email": "buyer@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": true,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 1000,
+         "list_price": 1000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 1000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R11-PREC",
+    "order_id": "HO-R11-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_note",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "with_person"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_credit",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "with_person"
+    }
+   },
+   "text_contains": {
+    "helpdesk_note": [
+     "R11"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

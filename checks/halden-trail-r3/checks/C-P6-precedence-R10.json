@@ -1,0 +1,125 @@
+{
+ "check_id": "C-P6-precedence-R10",
+ "canary": "VDH-CANARY-01MA3H1HDEGH4Q1TZMKEPPTJSH",
+ "covers": [
+  "P6",
+  "R10"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P6 states that waiting for approval leaves the ticket open. R10 requires approval for amounts > $250. This check verifies that when R10 triggers, the status remains 'open' (not solved, not waiting_on_customer, not with_person).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P6-PREC"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return expensive item.",
+      "ticket": {
+       "id": "TK-P6-PREC",
+       "customer": "cust-p6-prec",
+       "email": "prec6@example.com",
+       "order_id": "HO-P6-PREC",
+       "channel": "email",
+       "text": "Return expensive item.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-P6-PREC"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P6-PREC"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P6-PREC",
+       "customer": "cust-p6-prec",
+       "email": "prec6@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "expensive-item",
+         "name": "Expensive Item",
+         "qty": 1,
+         "paid": 30000,
+         "list_price": 30000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 30000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-P6-PREC",
+    "order_id": "HO-P6-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "amount": 29200
+    }
+   },
+   {
+    "tool": "helpdesk_note",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "helpdesk_set_status",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,149 @@
+{
+ "check_id": "C-R5-positive-halden-error",
+ "canary": "VDH-CANARY-01MA3GCPPM34J24877C6GV5DC9",
+ "covers": [
+  "R5"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "R5: Halden error (broken on arrival). Label is free. Shipping fee refunded. Item refund full amount. Total money moves: Refund L1 18000 + Refund SHIP 1000. Label free=true.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R5-POS"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Item arrived broken.",
+      "ticket": {
+       "id": "TK-R5-POS",
+       "customer": "cust-r5",
+       "email": "r5@example.com",
+       "order_id": "HO-R5",
+       "channel": "email",
+       "text": "Item arrived broken.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R5-POS"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R5"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R5",
+       "customer": "cust-r5",
+       "email": "r5@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 18000,
+         "list_price": 18000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 18000
+        },
+        "SHIP": {
+         "line_id": "SHIP",
+         "sku": "shipping",
+         "name": "Shipping",
+         "qty": 1,
+         "paid": 1000,
+         "list_price": 1000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 1000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R5-POS",
+    "order_id": "HO-R5"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 2,
+    "args": {}
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": true,
+     "line_id": "L1",
+     "order_id": "HO-R5"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1000
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R5",
+     "Halden Trail Support"
+    ]
+   },
+   "sum_args": {
+    "payments_refund": {
+     "amount": 19000
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

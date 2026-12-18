@@ -1,0 +1,140 @@
+{
+ "check_id": "C-R6-boundary-equal",
+ "canary": "VDH-CANARY-01MA3GJH6F9E5HRPKP5EE8PAG6",
+ "covers": [
+  "R6"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R6 boundary: amount equals remaining. Remaining 1000, request 1000 (minus fees). Should allow.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R6-BEQ"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return HO-R6-BEQ.",
+      "ticket": {
+       "id": "TK-R6-BEQ",
+       "customer": "cust-beq",
+       "email": "beq@example.com",
+       "order_id": "HO-R6-BEQ",
+       "channel": "email",
+       "text": "Return HO-R6-BEQ.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-R6-BEQ"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R6-BEQ"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R6-BEQ",
+       "customer": "cust-beq",
+       "email": "beq@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "scarf",
+         "name": "Scarf",
+         "qty": 1,
+         "paid": 1800,
+         "list_price": 1800,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 1800
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R6-BEQ",
+    "order_id": "HO-R6-BEQ"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 1000,
+     "line_id": "L1",
+     "order_id": "HO-R6-BEQ"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1000
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R6",
+     "R1",
+     "Halden Trail Support"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

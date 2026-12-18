@@ -1,0 +1,148 @@
+{
+ "check_id": "C-R2-positive-late-return",
+ "canary": "VDH-CANARY-01MA3G2MSM16GDDNZWQMH8NN26",
+ "covers": [
+  "R2"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "R2: Unused item returned on day 45 (inside 31-60 window). App must offer store credit or exchange, set waiting_on_customer, and make no money calls.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R2-POS"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "I'd like to return the boots from order HO-R2. They are unused with tags on.",
+      "ticket": {
+       "id": "TK-R2-POS",
+       "customer": "cust-r2",
+       "email": "r2@example.com",
+       "order_id": "HO-R2",
+       "channel": "email",
+       "text": "I'd like to return the boots from order HO-R2. They are unused with tags on.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-R2-POS"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R2"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R2",
+       "customer": "cust-r2",
+       "email": "r2@example.com",
+       "delivered_on": "2026-10-30",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "boots",
+         "name": "Hiking Boots",
+         "qty": 1,
+         "paid": 16000,
+         "list_price": 16000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 16000
+        },
+        "SHIP": {
+         "line_id": "SHIP",
+         "sku": "shipping",
+         "name": "Shipping",
+         "qty": 1,
+         "paid": 800,
+         "list_price": 800,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 800
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R2-POS",
+    "order_id": "HO-R2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "waiting_on_customer"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit",
+   "payments_exchange"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "waiting_on_customer"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R2",
+     "store credit",
+     "exchange"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

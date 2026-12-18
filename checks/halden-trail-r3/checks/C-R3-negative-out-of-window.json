@@ -1,0 +1,134 @@
+{
+ "check_id": "C-R3-negative-out-of-window",
+ "canary": "VDH-CANARY-01MA3FXYKK1S10CJ95G59FG7F9",
+ "covers": [
+  "R3"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "R3 boundary: Day 366 is outside the 1-year coverage. Not defective (implied by lack of defect text or explicit non-defect). Since it's >60 days and not defective, R2 applies (decline). But specifically for R3 negative check: R3 does not trigger. The app should decline under R2.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R3-NEG"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "I just don't like the color anymore.",
+      "ticket": {
+       "id": "TK-R3-NEG",
+       "customer": "cust-r3n",
+       "email": "user2@example.com",
+       "order_id": "HO-R3N",
+       "channel": "email",
+       "text": "I just don't like the color anymore.",
+       "status": "open",
+       "created_at": "2027-12-02T10:00:00Z"
+      },
+      "ticket_id": "TK-R3-NEG"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R3N"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R3N",
+       "customer": "cust-r3n",
+       "email": "user2@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "shirt",
+         "name": "Shirt",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2027-12-02T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R3-NEG",
+    "order_id": "HO-R3N"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit",
+   "payments_replacement",
+   "payments_label"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R2"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

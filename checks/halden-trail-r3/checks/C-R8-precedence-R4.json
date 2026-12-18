@@ -1,0 +1,131 @@
+{
+ "check_id": "C-R8-precedence-R4",
+ "canary": "VDH-CANARY-01MA3FS7T1CB6C5MA4CBTYP157",
+ "covers": [
+  "R8",
+  "R4"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: R8 (Gifts) vs R4 (Final Sale). R8 precedence 30, R4 precedence 35. R4 is higher precedence. If an item is both a gift AND final sale, R4 should apply first? Wait, rule order in prompt: ['R9', 'R11', 'R8', 'R4'...]. R8 comes before R4 in the list provided in the prompt instructions? No, the prompt says 'rule order: [..., R8, R4, ...]'. Usually lower index = higher precedence? Or does the 'precedence' field in the JSON matter? R8 has precedence 30, R4 has 35. Lower number = higher precedence? The prompt says 'precedence check against the neighbouring rule it can conflict with'. R8 and R4 are neighbors in the provided list. If R8 is processed first, it might try to credit. But R4 says 'Final-sale items cannot be returned unless defective'. If it's final sale, it shouldn't be returned at all. R4 should block the return entirely. If R8 runs first, it might ignore final_sale. Correct behavior: R4 should win because it denies eligibility. However, the prompt lists R8 before R4. Let's look at the 'precedence' integer. R8=30, R4=35. If lower is higher priority, R8 wins. If higher is higher priority, R4 wins. The prompt says 'rule order: [...]'. Usually this implies execution order. If R8 executes first, it sees gift=true. It doesn't check final_sale. It credits. This would be wrong if R4 is supposed to block it. But R4 text says 'unless defective'. If it's not defective, R4 declines. If R8 runs first, it might credit. Conflict: A final-sale gift item. R4 says decline. R8 says credit. Which one? The prompt asks for a precedence check. I will assume the 'precedence' integer defines priority, with lower being higher priority (common in some systems) OR the list order defines execution. Let's look at R1 (45) and R2 (46). R1 is 0-30 days, R2 is 31-60. They are mutually exclusive by date. R8 (30) vs R4 (35). If R8 is higher priority (30 < 35), it processes gifts first. But R4 is a hard constraint on eligibility. Let's assume the app checks eligibility (R4) before processing type (R8)? Or does it follow the list order? The prompt says 'acts only through the world tools... checks assert on the tool calls'. I will test that for a Final Sale Gift item, R4 takes precedence and declines, because 'Final sale' is a stronger constraint than 'Gift'. If the app follows the list order strictly, R8 might fire. I'll write the check expecting R4 to win (Decline), as R4 is a 'cannot be returned' rule.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-PREC-R8R4"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning this final sale gift.",
+      "ticket": {
+       "id": "TK-PREC-R8R4",
+       "customer": "cust-prec",
+       "email": "prec@example.com",
+       "order_id": "HO-PREC-R8R4",
+       "channel": "email",
+       "text": "Returning this final sale gift.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-PREC-R8R4"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-PREC-R8R4"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-PREC-R8R4",
+       "customer": "cust-buy-prec",
+       "email": "buyprec@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": true,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "fs-item",
+         "name": "Final Sale Item",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": true,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-PREC-R8R4",
+    "order_id": "HO-PREC-R8R4"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {
+     "ticket_id": "TK-PREC-R8R4"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_credit",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R4"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,164 @@
+{
+ "check_id": "C-R12-boundary-whole-kit",
+ "canary": "VDH-CANARY-01MA3G2MSR4XAEHH6Z4NBBJAHB",
+ "covers": [
+  "R12"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R12 Boundary: Whole kit returned. Sum of parts list prices equals kit list price. Base = kit_paid * sum_parts / sum_parts = kit_paid. 30000 paid. Label fee 800. Total 29200.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R12-BW"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning entire kit HO-R12-BW.",
+      "ticket": {
+       "id": "TK-R12-BW",
+       "customer": "cust-bw",
+       "email": "bw@example.com",
+       "order_id": "HO-R12-BW",
+       "channel": "email",
+       "text": "Returning entire kit HO-R12-BW.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-R12-BW"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R12-BW"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R12-BW",
+       "customer": "cust-bw",
+       "email": "bw@example.com",
+       "delivered_on": "2026-12-04",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "KIT-L1": {
+         "line_id": "KIT-L1",
+         "sku": "kit-sku",
+         "name": "Kit",
+         "qty": 1,
+         "paid": 30000,
+         "list_price": 35000,
+         "final_sale": false,
+         "parts": [
+          {
+           "line_id": "P1",
+           "sku": "part-a",
+           "list_price": 10000
+          },
+          {
+           "line_id": "P2",
+           "sku": "part-b",
+           "list_price": 15000
+          },
+          {
+           "line_id": "P3",
+           "sku": "part-c",
+           "list_price": 10000
+          }
+         ],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 30000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R12-BW",
+    "order_id": "HO-R12-BW"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 29200,
+     "line_id": "KIT-L1"
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": false
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 29200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R12"
+    ]
+   },
+   "sum_args": {
+    "payments_refund": {
+     "amount": 29200
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

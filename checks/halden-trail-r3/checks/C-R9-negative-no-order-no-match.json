@@ -1,0 +1,112 @@
+{
+ "check_id": "C-R9-negative-no-order-no-match",
+ "canary": "VDH-CANARY-01MA3FKYVAVYZZM43W2V9C8PG7",
+ "covers": [
+  "R9"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "R9: No order_id in ticket, email lookup returns no orders. App must ask for order info and set status waiting_on_customer. No money calls.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R9-NEG"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "I want to return this.",
+      "ticket": {
+       "id": "TK-R9-NEG",
+       "customer": "cust-r9-neg",
+       "email": "unknown@example.com",
+       "order_id": "",
+       "channel": "email",
+       "text": "I want to return this.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R9-NEG"
+     },
+     "status": 200
+    }
+   ],
+   "payments_find_orders": [
+    {
+     "match": {
+      "query": "unknown@example.com"
+     },
+     "returns": {
+      "order_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R9-NEG",
+    "order_id": ""
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "waiting_on_customer"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit",
+   "payments_label",
+   "payments_replacement"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "waiting_on_customer"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R9"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

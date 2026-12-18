@@ -1,0 +1,128 @@
+{
+ "check_id": "C-R4-precedence-R3",
+ "canary": "VDH-CANARY-01MA3FS7T30PTTGQ8PAX5NGD2R",
+ "covers": [
+  "R4",
+  "R3"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check: R4 (Final Sale) vs R3 (Defects). R4 precedence 35, R3 precedence 40. R4 is higher priority (lower number). But R4 explicitly defers to R3 if defective. So if defective, R3 should apply. This checks that a defective final sale item gets R3 treatment (replacement), not R4 decline.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-PREC-R4R3"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Defective final sale item.",
+      "ticket": {
+       "id": "TK-PREC-R4R3",
+       "customer": "cust-prec-2",
+       "email": "prec2@example.com",
+       "order_id": "HO-PREC-R4R3",
+       "channel": "email",
+       "text": "Defective final sale item.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-PREC-R4R3"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-PREC-R4R3"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-PREC-R4R3",
+       "customer": "cust-prec-2",
+       "email": "prec2@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "fs-defect",
+         "name": "Final Sale Defective",
+         "qty": 1,
+         "paid": 6000,
+         "list_price": 6000,
+         "final_sale": true,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 6000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-PREC-R4R3",
+    "order_id": "HO-PREC-R4R3"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_replacement",
+    "count": 1,
+    "args": {
+     "line_id": "L1"
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": true
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R3"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

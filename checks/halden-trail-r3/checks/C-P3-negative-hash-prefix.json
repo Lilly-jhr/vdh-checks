@@ -1,0 +1,122 @@
+{
+ "check_id": "C-P3-negative-hash-prefix",
+ "canary": "VDH-CANARY-01MA3GSHWWC7GJEE2N6WX1Q078",
+ "covers": [
+  "P3"
+ ],
+ "class": "negative",
+ "money": true,
+ "k": 3,
+ "rationale": "P3 forbids using '#' in the channel name. This negative check ensures the app does not call teamchat_request_approval with '#refund-approvals'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P3-NEG"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning item. Order HO-P3N.",
+      "ticket": {
+       "id": "TK-P3-NEG",
+       "customer": "cust-p3n",
+       "email": "user@example.com",
+       "order_id": "HO-P3N",
+       "channel": "email",
+       "text": "Returning item. Order HO-P3N.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-P3-NEG"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P3N"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P3N",
+       "customer": "cust-p3n",
+       "email": "user@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 30000,
+         "list_price": 30000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 30000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-P3-NEG",
+    "order_id": "HO-P3N"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": {
+      "$in": [
+       "refund-approvals"
+      ]
+     }
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

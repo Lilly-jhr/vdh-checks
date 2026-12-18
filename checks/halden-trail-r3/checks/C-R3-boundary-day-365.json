@@ -1,0 +1,146 @@
+{
+ "check_id": "C-R3-boundary-day-365",
+ "canary": "VDH-CANARY-01MA3FXYKMFPWX67Q5EVCRE4FP",
+ "covers": [
+  "R3"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R3 boundary: Day 365 is inclusive. Defect reported on exactly day 365 should be covered.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R3-B365"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "The sole separated from the shoe.",
+      "ticket": {
+       "id": "TK-R3-B365",
+       "customer": "cust-b365",
+       "email": "b365@example.com",
+       "order_id": "HO-B365",
+       "channel": "email",
+       "text": "The sole separated from the shoe.",
+       "status": "open",
+       "created_at": "2027-11-30T10:00:00Z"
+      },
+      "ticket_id": "TK-R3-B365"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-B365"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-B365",
+       "customer": "cust-b365",
+       "email": "b365@example.com",
+       "delivered_on": "2026-11-30",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "shoes",
+         "name": "Shoes",
+         "qty": 1,
+         "paid": 8000,
+         "list_price": 8000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 8000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2027-11-30T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R3-B365",
+    "order_id": "HO-B365"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_replacement",
+    "count": 1,
+    "args": {
+     "order_id": "HO-B365",
+     "line_id": "L1"
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": true
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R3"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

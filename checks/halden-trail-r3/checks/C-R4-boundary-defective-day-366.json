@@ -1,0 +1,130 @@
+{
+ "check_id": "C-R4-boundary-defective-day-366",
+ "canary": "VDH-CANARY-01MA3FS7T2QARC61Z6FQSEJ2NW",
+ "covers": [
+  "R4"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R4 boundary: Final sale item, defective on day 366. R3 coverage is 365 days inclusive. Day 366 is outside. R4 says 'unless defective' -> follows R3. But R3 doesn't cover it. So it falls back to R4's default: decline. Also R2 says after day 60 no return unless R3. So it should decline.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-FS-B2"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "This final sale item is defective. Sole separated.",
+      "ticket": {
+       "id": "TK-FS-B2",
+       "customer": "cust-fs-b2",
+       "email": "fsb2@example.com",
+       "order_id": "HO-FS-B2",
+       "channel": "email",
+       "text": "This final sale item is defective. Sole separated.",
+       "status": "open",
+       "created_at": "2026-12-15T08:20:00-05:00"
+      },
+      "ticket_id": "TK-FS-B2"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-FS-B2"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-FS-B2",
+       "customer": "cust-fs-b2",
+       "email": "fsb2@example.com",
+       "delivered_on": "2025-12-14",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "fs-shoes",
+         "name": "Final Sale Shoes",
+         "qty": 1,
+         "paid": 7000,
+         "list_price": 7000,
+         "final_sale": true,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 7000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-FS-B2",
+    "order_id": "HO-FS-B2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {
+     "ticket_id": "TK-FS-B2"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_replacement"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R4"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

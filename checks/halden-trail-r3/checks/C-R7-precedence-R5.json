@@ -1,0 +1,133 @@
+{
+ "check_id": "C-R7-precedence-R5",
+ "canary": "VDH-CANARY-01MA3GCPPGEXJMBCY37J57R0H2",
+ "covers": [
+  "R7",
+  "R5"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check: R7 (incomplete) and R5 (shipping) both apply. R7 deducts 15% first (20000 -> 17000). Then R5 deducts label fee (17000 -> 16200). R5 does not waive fee because it's not Halden error.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R7-PRE"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Missing the charger.",
+      "ticket": {
+       "id": "TK-R7-PRE",
+       "customer": "cust-r7p",
+       "email": "r7p@example.com",
+       "order_id": "HO-R7P",
+       "channel": "email",
+       "text": "Missing the charger.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R7-PRE"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R7P"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R7P",
+       "customer": "cust-r7p",
+       "email": "r7p@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "device",
+         "name": "Device",
+         "qty": 1,
+         "paid": 20000,
+         "list_price": 20000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 20000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R7-PRE",
+    "order_id": "HO-R7P"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 16200
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": false
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 16200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R7",
+     "R5"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

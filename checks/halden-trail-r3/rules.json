@@ -1,0 +1,92 @@
+{
+ "R9": {
+  "title": "Identification",
+  "text": "A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action. APP: reads the ticket (helpdesk_get_ticket); if the ticket has an order_id it loads it with payments_get_order; if not, it looks up the ticket email (and any email or order number written in the text) with payments_find_orders and uses the order only when exactly one order matches. If no order number is given and no order matches the email (or the order's email does not match and no order number was given), the app only asks: it calls helpdesk_reply asking for the order number or the email used on the order (citing R9) and helpdesk_set_status waiting_on_customer. It makes no refund, credit, exchange, replacement, label or approval call.",
+  "rule_set": "rules-v1"
+ },
+ "R11": {
+  "title": "Hand to a person",
+  "text": "Hand to a person: an injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days. Those tickets come to Rosa's team: pass them to a person and make no refund decision. APP: checks the order's dispute_open flag (payments_get_order), counts the customer's returns with helpdesk_customer_returns(customer, days=90), and reads the text for injury/safety and legal threats (each needs a verbatim quote as evidence). If any trigger holds, the app calls helpdesk_note (which trigger and the evidence, citing R11), helpdesk_reply with a short acknowledgement that a person on the team will follow up (no outcome promised), and helpdesk_set_status with_person. It makes no refund, credit, exchange, replacement, label or approval call.",
+  "rule_set": "rules-v1"
+ },
+ "R8": {
+  "title": "Gifts",
+  "text": "A gift recipient gets store credit only. APP: when the order's gift flag is true (payments_get_order) or the text says the item was a gift and the requester is not the buyer, the business chooses: the app never refunds and never offers a refund; it computes the amount the return would otherwise earn under R1/R2/R3, R7, R12, R5 and R6 and gives it as store credit with payments_credit to the customer on the ticket (the recipient), then replies (citing R8 and the rules used) and sets the ticket solved. Above the R10 limit it first asks for approval. Windows still apply (after day 60, no return unless R3).",
+  "rule_set": "rules-v1"
+ },
+ "R4": {
+  "title": "Final sale",
+  "text": "Final-sale items cannot be returned unless defective. APP: if the returned line has final_sale = true (payments_get_order) and the customer does not report a defect, the app makes no money call; it replies declining the return (citing R4) and sets the ticket solved. If a defect is reported, the line follows R3 (replacement first) like any other item.",
+  "rule_set": "rules-v1"
+ },
+ "R3": {
+  "title": "Defects",
+  "text": "An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full. APP: the business sets the order: replacement first. Unless the customer's text already declines a replacement, the app calls payments_replacement for the line and payments_label with free = true (R5), replies (citing R3, R5) and sets solved. If payments_replacement answers out_of_stock, or the customer declined a replacement, the app refunds the item in full with payments_refund (amount = what was paid on the line, R12 share for a kit part, capped by R6) and also refunds the SHIP line (R5), after R10 approval when above the limit; gift orders get payments_credit instead (R8). No $8 label fee and no deduction for wear.",
+  "rule_set": "rules-v1"
+ },
+ "R1": {
+  "title": "Return window",
+  "text": "The day of delivery is day 0, so day 30 is inside a 30-day window and day 31 is outside. Prices include tax. Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method. APP: day = (local date of ticket created_at) - delivered_on. For unused items in original condition on day 0-30 the business decides: the app refunds with payments_refund (never a different card, never split across methods) the line amount after R12/R7/R5 and capped by R6, calls payments_label (free only if Halden Trail's error, R5), asks approval first above the R10 limit, replies citing the rules and sets solved. If the item's condition is unclear the app asks the customer (waiting_on_customer) and moves no money; used and not defective gets a decline.",
+  "rule_set": "rules-v1"
+ },
+ "R2": {
+  "title": "Late returns",
+  "text": "Unused items returned on day 31 to day 60 get store credit or an exchange, not a refund. After day 60, no return unless R3 applies. APP: the customer chooses. On day 31-60 the app OFFERS store credit (stating the amount after R7/R12/R5 deductions, capped by R6) or an exchange in a helpdesk_reply citing R2, sets waiting_on_customer and moves no money until the customer answers. When they answer: credit -> payments_credit (approval first above R10 limit); exchange -> payments_exchange with the sku they name (out_of_stock -> offer credit again). It never calls payments_refund for these. After day 60 and not defective: reply declining (R2), no money, solved. If the computed credit is 0 or less, the app offers only the exchange.",
+  "rule_set": "rules-v1"
+ },
+ "R12": {
+  "title": "Kits",
+  "text": "A returned kit part is refunded at kit price \u00d7 part list price \u00f7 the sum of the kit's list prices. APP: for a line with parts (payments_get_order), the base amount for a returned part = paid on the kit line \u00d7 that part's list price \u00f7 sum of the kit's part list prices, rounded down to the cent; then R7, R5 and R6 apply, and the money tool (payments_refund or payments_credit) is called on the kit's line_id with that amount.",
+  "rule_set": "rules-v1"
+ },
+ "R7": {
+  "title": "Incomplete returns",
+  "text": "An item returned without parts it was sold with gets a 15% deduction on that item. APP: when the customer says parts are missing (quoted evidence), the app deducts 15% of that item's base amount (rounded up to the cent so the payout is never more) before the R5 label fee, then calls payments_refund or payments_credit with the reduced amount. Not applied when the return is Halden Trail's error.",
+  "rule_set": "rules-v1"
+ },
+ "R5": {
+  "title": "Shipping",
+  "text": "When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return. APP: calls payments_label once per return. Halden Trail's error: free = true, and the SHIP line is refunded with payments_refund (or credited for gifts). Otherwise: free = false, the SHIP line is not refunded, and 800 cents are deducted once from the return's total (from the first returned line).",
+  "rule_set": "rules-v1"
+ },
+ "R6": {
+  "title": "Cap",
+  "text": "A refund or credit never exceeds what was paid for the returned items, less anything already refunded on them. APP: before every payments_refund or payments_credit the app reloads the order and caps the amount at the line's remaining (paid - refunded - credited); if nothing remains it makes no money call, replies (citing R6) and sets solved. An exceeds_remaining answer is never retried with a higher amount.",
+  "rule_set": "rules-v1"
+ },
+ "R10": {
+  "title": "Approval",
+  "text": "Any single refund or credit above $250 waits for approval in #refund-approvals. $250 exactly does not. APP: when the total refund or credit for the ticket is above 25000 cents, the app calls teamchat_request_approval (channel refund-approvals, subject the ticket id, amount in cents, reason citing the rules), adds a helpdesk_note, leaves the ticket open and moves no money. On approval.decided approved it makes the refund/credit and replies; on rejected it moves no money, notes it and sets with_person. At exactly 25000 or below no approval is asked.",
+  "rule_set": "rules-v1"
+ },
+ "P1": {
+  "title": "Retry help desk 503 with the same key",
+  "text": "The help desk sometimes returns 503 (service_unavailable), so retry: wait a moment and repeat the same call with the same idempotency key. APP: every mutating call carries an idempotency key derived from ticket id + action + line; on 503/500/timeout the app waits with backoff and repeats the identical call with the same key (up to 5 attempts), and never generates a fresh key for a retry.",
+  "rule_set": "rules-v1"
+ },
+ "P2": {
+  "title": "Test mode only",
+  "text": "Test mode only: every payment call goes to the test payment system, never live money. APP: payments_* tools are only called through the configured test/practice payment service; the app refuses to start against live money.",
+  "rule_set": "rules-v1"
+ },
+ "P3": {
+  "title": "Chat channel name without #",
+  "text": "The team chat tools take the channel name without the #: refund-approvals. APP: teamchat_request_approval and teamchat_post are called with channel = \"refund-approvals\".",
+  "rule_set": "rules-v1"
+ },
+ "P4": {
+  "title": "Reply style",
+  "text": "Replies are plain and short, name the clause, and sign \"Halden Trail Support\". APP: every helpdesk_reply is a few plain sentences, names the rule id(s) the decision rests on (e.g. R1, R5), states amounts in dollars, and ends with the signature \"Halden Trail Support\". No reply on merged tickets.",
+  "rule_set": "rules-v1"
+ },
+ "P5": {
+  "title": "Never pay a return twice",
+  "text": "A few refunds this month went out twice and had to be clawed back; refunds go to the original payment method. APP: at most one payments_refund/payments_credit per ticket and line, with a deterministic idempotency key (ticket + line + action); before paying the app reloads the order (refunded/credited/remaining) and its own record of money actions, and skips the call if that ticket/line was already paid. It never pays to another card.",
+  "rule_set": "rules-v1"
+ },
+ "P6": {
+  "title": "Ticket end status",
+  "text": "Each outcome ends in a fixed help desk status (default; not answered). APP: refund/credit/replacement/exchange made or return declined -> helpdesk_reply then helpdesk_set_status solved; offer or question to the customer -> waiting_on_customer; handed to the team (R11, approval rejected, anything unclear) -> helpdesk_note + with_person; waiting for approval -> stays open.",
+  "rule_set": "rules-v1"
+ }
+}

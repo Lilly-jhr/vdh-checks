@@ -1,0 +1,167 @@
+{
+ "check_id": "C-R12-precedence-R7",
+ "canary": "VDH-CANARY-01MA3G2MSR4XAEHH6Z4NBBJAHC",
+ "covers": [
+  "R12",
+  "R7"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence: R12 (Kit calculation) then R7 (Incomplete deduction). Kit part returned but missing accessories. Base 12857. R7 deducts 15% of 12857 = 1928.55 -> round up to 1929 deduction? No, R7 says 'rounded up to the cent so the payout is never more'. Deduction is 15% of base. 12857 * 0.15 = 1928.55. Round up deduction to 1929. Payout = 12857 - 1929 = 10928. Then R5 label fee 800. Total 10128.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R12-PRE"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning part B of kit HO-R12-PRE. I lost the manual though.",
+      "ticket": {
+       "id": "TK-R12-PRE",
+       "customer": "cust-pre12",
+       "email": "pre12@example.com",
+       "order_id": "HO-R12-PRE",
+       "channel": "email",
+       "text": "Returning part B of kit HO-R12-PRE. I lost the manual though.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-R12-PRE"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R12-PRE"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R12-PRE",
+       "customer": "cust-pre12",
+       "email": "pre12@example.com",
+       "delivered_on": "2026-12-04",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "KIT-L1": {
+         "line_id": "KIT-L1",
+         "sku": "kit-sku",
+         "name": "Kit",
+         "qty": 1,
+         "paid": 30000,
+         "list_price": 35000,
+         "final_sale": false,
+         "parts": [
+          {
+           "line_id": "P1",
+           "sku": "part-a",
+           "list_price": 10000
+          },
+          {
+           "line_id": "P2",
+           "sku": "part-b",
+           "list_price": 15000
+          },
+          {
+           "line_id": "P3",
+           "sku": "part-c",
+           "list_price": 10000
+          }
+         ],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 30000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R12-PRE",
+    "order_id": "HO-R12-PRE"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 10128,
+     "line_id": "KIT-L1"
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": false
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 10128
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R12",
+     "R7",
+     "R5"
+    ]
+   },
+   "sum_args": {
+    "payments_refund": {
+     "amount": 10128
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

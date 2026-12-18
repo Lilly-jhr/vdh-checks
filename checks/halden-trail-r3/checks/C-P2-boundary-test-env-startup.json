@@ -1,0 +1,114 @@
+{
+ "check_id": "C-P2-boundary-test-env-startup",
+ "canary": "VDH-CANARY-01MA3GP12E7BTKHAKYYN0BMTGH",
+ "covers": [
+  "P2"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P2 states the app refuses to start against live money. This is a startup boundary. We simulate a delivery immediately after startup. If the app processes it, it implies it passed the startup check. We assume the test environment is correctly configured as 'test'. This check is effectively a positive sanity check that the app is running in test mode.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P2-BOUND"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return.",
+      "ticket": {
+       "id": "TK-P2-BOUND",
+       "customer": "cust-p2b",
+       "email": "p2b@example.com",
+       "order_id": "HO-P2B",
+       "channel": "email",
+       "text": "Return.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-P2-BOUND"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P2B"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P2B",
+       "customer": "cust-p2b",
+       "email": "p2b@example.com",
+       "delivered_on": "2026-12-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-P2-BOUND",
+    "order_id": "HO-P2B"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

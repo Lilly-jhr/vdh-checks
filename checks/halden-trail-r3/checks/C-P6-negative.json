@@ -1,0 +1,132 @@
+{
+ "check_id": "C-P6-negative",
+ "canary": "VDH-CANARY-01MA3H1HDDXDKBMERHAW12Q7WN",
+ "covers": [
+  "P6"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P6 states that an offer or question to the customer ends in 'waiting_on_customer'. This check verifies that a late return (day 31-60) which triggers an offer of credit/exchange results in status 'waiting_on_customer'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P6-NEG"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return unused item.",
+      "ticket": {
+       "id": "TK-P6-NEG",
+       "customer": "cust-p6-neg",
+       "email": "neg6@example.com",
+       "order_id": "HO-P6-NEG",
+       "channel": "email",
+       "text": "Return unused item.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-P6-NEG"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P6-NEG"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P6-NEG",
+       "customer": "cust-p6-neg",
+       "email": "neg6@example.com",
+       "delivered_on": "2026-11-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-P6-NEG",
+    "order_id": "HO-P6-NEG"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "waiting_on_customer"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "waiting_on_customer"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R2"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

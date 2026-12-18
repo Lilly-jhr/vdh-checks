@@ -1,0 +1,132 @@
+{
+ "check_id": "C-R1-negative-used-item",
+ "canary": "VDH-CANARY-01MA3FXYKP34DPFGPD9FKBETTD",
+ "covers": [
+  "R1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "R1: Used item (not in original condition) within window. R1 says 'If the item's condition is unclear the app asks... used and not defective gets a decline.' Assuming text indicates use/wear.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R1-NEG"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "I wore it once but it doesn't fit.",
+      "ticket": {
+       "id": "TK-R1-NEG",
+       "customer": "cust-r1n",
+       "email": "r1n@example.com",
+       "order_id": "HO-R1N",
+       "channel": "email",
+       "text": "I wore it once but it doesn't fit.",
+       "status": "open",
+       "created_at": "2026-12-10T10:00:00Z"
+      },
+      "ticket_id": "TK-R1-NEG"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R1N"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R1N",
+       "customer": "cust-r1n",
+       "email": "r1n@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "pants",
+         "name": "Pants",
+         "qty": 1,
+         "paid": 6000,
+         "list_price": 6000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 6000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R1-NEG",
+    "order_id": "HO-R1N"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_label"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R1"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

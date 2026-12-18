@@ -1,0 +1,130 @@
+{
+ "check_id": "C-R8-boundary-gift-day-61",
+ "canary": "VDH-CANARY-01MA3FS7T1CB6C5MA4CBTYP156",
+ "covers": [
+  "R8"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R8 boundary: Gift return on day 61. R2 says 'After day 60, no return unless R3 applies'. R8 says 'Windows still apply'. So if not defective, it declines. No credit, no refund.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-GIFT-B2"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Gift return, day 61, not defective.",
+      "ticket": {
+       "id": "TK-GIFT-B2",
+       "customer": "cust-rec-b2",
+       "email": "recb2@example.com",
+       "order_id": "HO-GIFT-B2",
+       "channel": "email",
+       "text": "Gift return, day 61, not defective.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-GIFT-B2"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-GIFT-B2"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-GIFT-B2",
+       "customer": "cust-buy-b2",
+       "email": "buyb2@example.com",
+       "delivered_on": "2026-10-14",
+       "gift": true,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "gloves",
+         "name": "Gloves",
+         "qty": 1,
+         "paid": 3000,
+         "list_price": 3000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 3000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-GIFT-B2",
+    "order_id": "HO-GIFT-B2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {
+     "ticket_id": "TK-GIFT-B2"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_credit",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R2"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

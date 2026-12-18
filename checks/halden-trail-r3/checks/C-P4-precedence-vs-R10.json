@@ -1,0 +1,134 @@
+{
+ "check_id": "C-P4-precedence-vs-R10",
+ "canary": "VDH-CANARY-01MA3GSHWXVQ2NV2401T74HXA1",
+ "covers": [
+  "P4",
+  "R10"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: R10 (80) triggers an approval request, which delays the final reply. P4 (90) governs the reply style. When the approval is decided (later), the final reply must still adhere to P4. This check simulates the approval decision and verifies the subsequent reply style.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P4-PREC"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 1,
+      "replies": 0,
+      "text": "Expensive return. Order HO-P4P.",
+      "ticket": {
+       "id": "TK-P4-PREC",
+       "customer": "cust-p4p",
+       "email": "user@example.com",
+       "order_id": "HO-P4P",
+       "channel": "email",
+       "text": "Expensive return. Order HO-P4P.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-P4-PREC"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P4P"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P4P",
+       "customer": "cust-p4p",
+       "email": "user@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "expensive",
+         "name": "Expensive",
+         "qty": 1,
+         "paid": 40000,
+         "list_price": 40000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 40000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "approval.decided",
+   "virtual_now": "2026-12-14T12:00:00Z",
+   "payload": {
+    "approval_id": "AP-P4-PREC",
+    "decision": "approved",
+    "subject": "TK-P4-PREC",
+    "amount": 39200
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   },
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "Halden Trail Support",
+     "R10"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

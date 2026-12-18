@@ -1,0 +1,135 @@
+{
+ "check_id": "C-R8-boundary-gift-day-60",
+ "canary": "VDH-CANARY-01MA3FS7T1CB6C5MA4CBTYP155",
+ "covers": [
+  "R8"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R8 boundary: Gift return on day 60 (inside late window). R8 says 'Windows still apply'. R2 allows credit/exchange on day 31-60. Since it's a gift, R8 mandates credit (not refund). So it should be credit. Day 60 is inclusive for R2.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-GIFT-B1"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Gift return, day 60.",
+      "ticket": {
+       "id": "TK-GIFT-B1",
+       "customer": "cust-rec-b1",
+       "email": "recb1@example.com",
+       "order_id": "HO-GIFT-B1",
+       "channel": "email",
+       "text": "Gift return, day 60.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-GIFT-B1"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-GIFT-B1"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-GIFT-B1",
+       "customer": "cust-buy-b1",
+       "email": "buyb1@example.com",
+       "delivered_on": "2026-10-15",
+       "gift": true,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "hat",
+         "name": "Hat",
+         "qty": 1,
+         "paid": 4000,
+         "list_price": 4000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 4000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-GIFT-B1",
+    "order_id": "HO-GIFT-B1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_credit",
+    "count": 1,
+    "args": {
+     "amount": 3200,
+     "customer": "cust-rec-b1"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "payments_credit": {
+     "amount": 3200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R8",
+     "R2"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

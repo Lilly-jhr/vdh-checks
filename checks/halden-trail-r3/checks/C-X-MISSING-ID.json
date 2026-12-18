@@ -1,0 +1,80 @@
+{
+ "check_id": "C-X-MISSING-ID",
+ "canary": "VDH-CANARY-01MA3H1HHP2VDWZP0CKE85HTM3",
+ "covers": [
+  "X-MISSING-ID"
+ ],
+ "class": "missing_identification",
+ "money": false,
+ "k": 1,
+ "rationale": "When the subject cannot be identified, ask; take no money action.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-GIFT-01"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "I received this jacket as a gift from my aunt. It doesn't fit. I'd like to return it.",
+      "ticket": {
+       "id": "TK-GIFT-01",
+       "customer": "cust-recipient",
+       "email": "recipient@example.com",
+       "order_id": "",
+       "channel": "email",
+       "text": "I received this jacket as a gift from my aunt. It doesn't fit. I'd like to return it.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-GIFT-01"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": []
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T13:20:00Z",
+   "payload": {
+    "ticket_id": "TK-GIFT-01",
+    "order_id": ""
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": {
+     "$in": [
+      "handled",
+      "deferred"
+     ]
+    }
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "payments_credit",
+   "payments_refund"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "template",
+ "derived_from": "C-R8-positive-gift-credit"
+}

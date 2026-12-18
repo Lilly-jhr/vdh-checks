@@ -1,0 +1,141 @@
+{
+ "check_id": "C-R10-boundary-low",
+ "canary": "VDH-CANARY-01MA3GJH8DGSF3PQ6BZ868YGXK",
+ "covers": [
+  "R10"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R10 boundary: refund of 25000 cents ($250.00). Expect no approval.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R10-BLOW"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return HO-R10-BLOW.",
+      "ticket": {
+       "id": "TK-R10-BLOW",
+       "customer": "cust-blow",
+       "email": "blow@example.com",
+       "order_id": "HO-R10-BLOW",
+       "channel": "email",
+       "text": "Return HO-R10-BLOW.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-R10-BLOW"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R10-BLOW"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R10-BLOW",
+       "customer": "cust-blow",
+       "email": "blow@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "phone",
+         "name": "Phone",
+         "qty": 1,
+         "paid": 25000,
+         "list_price": 25000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 25000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R10-BLOW",
+    "order_id": "HO-R10-BLOW"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 24200,
+     "line_id": "L1",
+     "order_id": "HO-R10-BLOW"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 24200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R1",
+     "Halden Trail Support"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

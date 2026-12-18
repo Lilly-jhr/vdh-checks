@@ -1,0 +1,131 @@
+{
+ "check_id": "C-R10-positive",
+ "canary": "VDH-CANARY-01MA3GJH6F9E5HRPKP5EE8PAG9",
+ "covers": [
+  "R10"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "R10 states refund > 25000 needs approval. Amount 25001. App should request approval, not pay.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R10-POS"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return HO-R10-POS.",
+      "ticket": {
+       "id": "TK-R10-POS",
+       "customer": "cust-r10",
+       "email": "r10@example.com",
+       "order_id": "HO-R10-POS",
+       "channel": "email",
+       "text": "Return HO-R10-POS.",
+       "status": "open",
+       "created_at": "2026-12-14T10:00:00Z"
+      },
+      "ticket_id": "TK-R10-POS"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R10-POS"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R10-POS",
+       "customer": "cust-r10",
+       "email": "r10@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "laptop",
+         "name": "Laptop",
+         "qty": 1,
+         "paid": 25001,
+         "list_price": 25001,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 25001
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R10-POS",
+    "order_id": "HO-R10-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "amount": 24201,
+     "channel": "refund-approvals",
+     "subject": "TK-R10-POS"
+    }
+   },
+   {
+    "tool": "helpdesk_note",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit",
+   "helpdesk_set_status"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "amount": 24201
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
