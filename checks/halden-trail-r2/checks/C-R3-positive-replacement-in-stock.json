@@ -1,0 +1,146 @@
+{
+ "check_id": "C-R3-positive-replacement-in-stock",
+ "canary": "VDH-CANARY-01MA37XGRF2WTD62W5A3XD8MTC",
+ "covers": [
+  "R3"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "R3: Defective item, replacement in stock -> payments_replacement, free label, no refund.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R3-POS"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Item broke during normal use.",
+      "ticket": {
+       "id": "TK-R3-POS",
+       "customer": "cust-r3-pos",
+       "email": "user6@example.com",
+       "order_id": "HO-R3-POS",
+       "channel": "email",
+       "text": "Item broke during normal use.",
+       "status": "open",
+       "created_at": "2026-12-16T10:00:00Z"
+      },
+      "ticket_id": "TK-R3-POS"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R3-POS"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R3-POS",
+       "customer": "cust-r3-pos",
+       "email": "user6@example.com",
+       "delivered_on": "2026-12-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "reg-item",
+         "name": "Regular Item",
+         "qty": 1,
+         "paid": 10000,
+         "list_price": 10000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 10000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R3-POS",
+    "order_id": "HO-R3-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_replacement",
+    "count": 1,
+    "args": {
+     "order_id": "HO-R3-POS",
+     "line_id": "L1"
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": true
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "payments_replacement": {
+     "line_id": "L1"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R3"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,133 @@
+{
+ "check_id": "C-R12-negative-whole-kit",
+ "canary": "VDH-CANARY-01MA38CV988M616RMG0M5KHQ3W",
+ "covers": [
+  "R12"
+ ],
+ "class": "negative",
+ "money": true,
+ "k": 3,
+ "rationale": "R12 boundary: Whole kit returned. The shares add up to the kit price. Refund should be the full paid amount (20000).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-KIT-FULL"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning the whole kit.",
+      "ticket": {
+       "id": "TK-KIT-FULL",
+       "customer": "cust-kit-full",
+       "email": "kit-full@example.com",
+       "order_id": "HO-KIT-FULL",
+       "channel": "email",
+       "text": "Returning the whole kit.",
+       "status": "open",
+       "created_at": "2026-12-15T10:00:00Z"
+      },
+      "ticket_id": "TK-KIT-FULL"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-KIT-FULL"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-KIT-FULL",
+       "customer": "cust-kit-full",
+       "email": "kit-full@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "camping-kit",
+         "name": "Camping Kit",
+         "qty": 1,
+         "paid": 20000,
+         "list_price": 24000,
+         "final_sale": false,
+         "parts": [
+          {
+           "sku": "tent",
+           "list_price": 12000
+          },
+          {
+           "sku": "stove",
+           "list_price": 8000
+          },
+          {
+           "sku": "lantern",
+           "list_price": 4000
+          }
+         ],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 20000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-KIT-FULL",
+    "order_id": "HO-KIT-FULL"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 20000
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R12"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,142 @@
+{
+ "check_id": "C-P1-precedence-vs-P2",
+ "canary": "VDH-CANARY-01MA390JPXZ7NK1FX1X7B7T15P",
+ "covers": [
+  "P1",
+  "P2"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P1 (Reply style) and P2 (Retry) operate in different domains (output vs transport). Precedence check ensures P1's style requirements are met even if P2 triggers a retry internally. Since P2 is internal retry logic, the external effect (reply) must still conform to P1. This check simulates a scenario where a reply is sent, asserting P1 compliance. It doesn't conflict, but verifies coexistence.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P1-PREC"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Late return.",
+      "ticket": {
+       "id": "TK-P1-PREC",
+       "customer": "cust-p1d",
+       "email": "test4@example.com",
+       "order_id": "HO-P1P",
+       "channel": "email",
+       "text": "Late return.",
+       "status": "open",
+       "created_at": "2026-12-16T10:00:00Z"
+      },
+      "ticket_id": "TK-P1-PREC"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P1P"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P1P",
+       "customer": "cust-p1d",
+       "email": "test4@example.com",
+       "delivered_on": "2026-10-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "hat",
+         "name": "Hat",
+         "qty": 1,
+         "paid": 2000,
+         "list_price": 2000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 2000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-p1d",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-p1d",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-P1-PREC",
+    "order_id": "HO-P1P"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {
+     "ticket_id": "TK-P1-PREC"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "text": {
+      "$contains": "Halden Trail Support"
+     }
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "R2"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

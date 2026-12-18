@@ -1,0 +1,135 @@
+{
+ "check_id": "C-P4-positive",
+ "canary": "VDH-CANARY-01MA38WFHCPAZHR961JXAE6DSY",
+ "covers": [
+  "P4"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "P4: Approvals go to #refund-approvals. The tool expects channel name without '#'. Check that teamchat_request_approval uses 'refund-approvals'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P4-CHK"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "High value return.",
+      "ticket": {
+       "id": "TK-P4-CHK",
+       "customer": "cust-p4",
+       "email": "p4@example.com",
+       "order_id": "HO-P4",
+       "channel": "email",
+       "text": "High value return.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-P4-CHK"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P4"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P4",
+       "customer": "cust-p4",
+       "email": "p4@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 30000,
+         "list_price": 30000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 30000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-p4",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-p4",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-P4-CHK",
+    "order_id": "HO-P4"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "refund-approvals"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "refund-approvals"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

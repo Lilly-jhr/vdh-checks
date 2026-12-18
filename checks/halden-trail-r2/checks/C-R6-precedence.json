@@ -1,0 +1,121 @@
+{
+ "check_id": "C-R6-precedence",
+ "canary": "VDH-CANARY-01MA38NRWH4VQB4FRTPVGZ5328",
+ "covers": [
+  "R6",
+  "P5"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check against P5 (next rule). P5 says 'Never pay a return twice'. R6 caps the amount. If a line has remaining 0, R6 dictates no payment. P5 also dictates no payment. The app must not call payments_refund.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R6-PREC"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Duplicate request for L1 HO-R6-PREC",
+      "ticket": {
+       "id": "TK-R6-PREC",
+       "customer": "cust-r6-prec",
+       "email": "r6.prec@example.com",
+       "order_id": "HO-R6-PREC",
+       "channel": "email",
+       "text": "Duplicate request for L1 HO-R6-PREC",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R6-PREC"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R6-PREC"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R6-PREC",
+       "customer": "cust-r6-prec",
+       "email": "r6.prec@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 10000,
+         "list_price": 10000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 10000,
+         "credited": 0,
+         "remaining": 0
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R6-PREC",
+    "order_id": "HO-R6-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R6"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

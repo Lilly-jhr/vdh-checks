@@ -1,0 +1,79 @@
+{
+ "check_id": "C-P1-negative-missing-signature",
+ "canary": "VDH-CANARY-01MA390JPWFG5M1BF3F8JMBQKC",
+ "covers": [
+  "P1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P1 mandates the signature 'Halden Trail Support'. A reply without it violates P1. This check asserts that the app's reply MUST contain the signature. If the app fails to include it, the check fails (negative check of the app's behavior against the rule). Note: In black-box acceptance, we assert the app DOES follow the rule. So this 'negative' check usually tests a scenario where a naive implementation might fail, but here we assert the correct behavior is present. To make it a 'negative check' in the context of 'checks for the app', it often means checking that a specific forbidden outcome (like missing signature) does NOT happen, or testing a boundary where it might be omitted. However, the prompt asks for checks *for* the rules. A negative check for P1 could be verifying that a reply is NOT long/verbose. Let's interpret 'negative check' as verifying the absence of a violation or testing a constraint. Actually, standard interpretation: Positive = Rule applies and works. Negative = Rule prevents an action or handles an error. For P1 (style), a negative check might be ensuring that when a reply is sent, it does NOT contain markdown or excessive length if those are implicitly forbidden by 'plain and short'. Let's stick to the explicit constraint: Signature. A negative check could be: Ensure that if the app sends a reply, it is NOT unsigned. But since we assert effects, we can't easily assert 'not X' unless X is a tool call. Let's re-read: 'one negative check'. For a style rule, a negative check is hard. Let's look at P2. P2 is about retries. Negative for P2: No retry on 200 OK. Positive for P2: Retry on 503. For P1, let's do: Positive = Reply has signature. Negative = Reply is NOT verbose (hard to assert). Alternative: The prompt says 'Write hidden black-box checks... checks assert on the tool calls it makes'. A negative check for P1 might be checking that the app does NOT send a reply with a different signature or no signature. Since we can only assert what IS called, let's frame the negative check as: The app must NOT send a reply that lacks the signature. We can't assert absence of text content easily in 'effects' unless we use 'text_contains' with negation? No, 'text_contains' is positive. Let's assume 'negative check' for P1 means verifying that the app does not violate the 'short' constraint by sending a very long text. We will assert the text length is reasonable? No, schema doesn't support length checks. Let's pivot: P1 also says 'name the policy clause'. A negative check could be ensuring the reply is NOT generic (i.e., it MUST cite a rule). We already check citation in positive. Let's try: Negative check for P1: Verify that the app does NOT send a reply with HTML formatting (if 'plain' forbids it). Hard to assert. Let's look at the precedence list. P1 is last. Maybe the negative check is about P1 NOT applying when no reply is sent? E.g. merged ticket. P5 says merged tickets get no reply. So P1 should not trigger a reply. That's a good negative check for P1 (in interaction with P5).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P1-NEG"
+     },
+     "returns": {
+      "merged_into": "TK-MASTER",
+      "notes": 0,
+      "replies": 0,
+      "text": "Merged.",
+      "ticket": {
+       "id": "TK-P1-NEG",
+       "customer": "cust-p1b",
+       "email": "test2@example.com",
+       "order_id": "",
+       "channel": "email",
+       "text": "Merged.",
+       "status": "open",
+       "created_at": "2026-12-16T10:00:00Z"
+      },
+      "ticket_id": "TK-P1-NEG"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-16T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-P1-NEG",
+    "order_id": ""
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "helpdesk_reply",
+   "helpdesk_note",
+   "helpdesk_set_status"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

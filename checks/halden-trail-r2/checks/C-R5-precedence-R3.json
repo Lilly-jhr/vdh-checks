@@ -1,0 +1,139 @@
+{
+ "check_id": "C-R5-precedence-R3",
+ "canary": "VDH-CANARY-01MA38HWV5DMB614XYBMGXMT66",
+ "covers": [
+  "R5",
+  "R3"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence: R3 (Defects) vs R5 (Shipping). R3 says 'label is free and original shipping is refunded under R5'. R5 says 'When return is ... defective ... label is free and original shipping fee is refunded'. They agree. Check that for a defective item, label is free and shipping is refunded.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R5-PREC"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Item arrived broken.",
+      "ticket": {
+       "id": "TK-R5-PREC",
+       "customer": "cust-r5-prec",
+       "email": "test@example.com",
+       "order_id": "HO-R5-PREC",
+       "channel": "email",
+       "text": "Item arrived broken.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R5-PREC"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R5-PREC"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R5-PREC",
+       "customer": "cust-r5-prec",
+       "email": "test@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        },
+        "SHIP": {
+         "line_id": "SHIP",
+         "sku": "shipping",
+         "name": "Shipping",
+         "qty": 1,
+         "paid": 700,
+         "list_price": 700,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 700
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R5-PREC",
+    "order_id": "HO-R5-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": true
+    }
+   },
+   {
+    "tool": "payments_refund",
+    "count": 2,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {
+    "payments_refund": {
+     "amount": 5700
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

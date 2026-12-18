@@ -1,0 +1,139 @@
+{
+ "check_id": "C-R8-boundary-defective-gift",
+ "canary": "VDH-CANARY-01MA38CV97X9JMVEAPDFCM8RYG",
+ "covers": [
+  "R8",
+  "R3"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R8 boundary: Gift, defective, replacement out of stock -> store credit for full item value. R3 says refund, but R8 overrides to credit.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-GIFT-DEF"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "This gift is defective.",
+      "ticket": {
+       "id": "TK-GIFT-DEF",
+       "customer": "cust-gift-def",
+       "email": "recip-def@example.com",
+       "order_id": "HO-GIFT-DEF",
+       "channel": "email",
+       "text": "This gift is defective.",
+       "status": "open",
+       "created_at": "2026-12-15T10:00:00Z"
+      },
+      "ticket_id": "TK-GIFT-DEF"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-GIFT-DEF"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-GIFT-DEF",
+       "customer": "cust-buyer-def",
+       "email": "buyer-def@example.com",
+       "delivered_on": "2026-06-01",
+       "gift": true,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "lamp-broken",
+         "name": "Table Lamp",
+         "qty": 1,
+         "paid": 8000,
+         "list_price": 8000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 8000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "payments_replacement": [
+    {
+     "match": {},
+     "returns": {
+      "error": "out_of_stock"
+     },
+     "status": 409
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-GIFT-DEF",
+    "order_id": "HO-GIFT-DEF"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_replacement",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "payments_credit",
+    "count": 1,
+    "args": {
+     "amount": 8000,
+     "customer": "cust-gift-def"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R8",
+     "R3"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

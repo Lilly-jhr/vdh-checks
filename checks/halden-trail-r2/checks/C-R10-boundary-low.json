@@ -1,0 +1,137 @@
+{
+ "check_id": "C-R10-boundary-low",
+ "canary": "VDH-CANARY-01MA38WFH6QJDB7KB5GFB0V6F9",
+ "covers": [
+  "R10"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "R10 Boundary: Amount 24999 cents (< $250) does not require approval. Must pay immediately.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R10-LOW"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Refund for item worth 249.99.",
+      "ticket": {
+       "id": "TK-R10-LOW",
+       "customer": "cust-low",
+       "email": "low@example.com",
+       "order_id": "HO-LOW",
+       "channel": "email",
+       "text": "Refund for item worth 249.99.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R10-LOW"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-LOW"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-LOW",
+       "customer": "cust-low",
+       "email": "low@example.com",
+       "delivered_on": "2026-12-04",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "cheap-item",
+         "name": "Cheap Item",
+         "qty": 1,
+         "paid": 24999,
+         "list_price": 24999,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 24999
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-low",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-low",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-R10-LOW",
+    "order_id": "HO-LOW"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 24999
+    }
+   }
+  ],
+  "no_effects": [
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 24999
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

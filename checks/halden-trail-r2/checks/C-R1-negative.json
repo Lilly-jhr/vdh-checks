@@ -1,0 +1,148 @@
+{
+ "check_id": "C-R1-negative",
+ "canary": "VDH-CANARY-01MA388WDMTV2CVB3E2HV0MQSM",
+ "covers": [
+  "R1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "R1 requires unused items. Item is used/worn. R1 does not apply. Since it's not defective (R3) or final sale (R4), and assuming it's within 60 days, R2 applies. If outside 60 days, R2 declines. Let's assume day 10 but used. R1 says 'unused'. So R1 doesn't grant refund. R2 says 'unused'. So R2 doesn't grant credit. P6 odd case? Or just declined? Usually 'not eligible'. Let's assume standard decline for used item outside defect scope. Cite R1/R2 as not meeting criteria. Actually, if it's used, it's not eligible for R1 or R2. It's likely a decline. Let's cite R1 as the reason for no refund (condition not met) and R2 for no credit. Or just general decline. Let's say status solved, reply citing R1/R2 conditions not met.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R1-NEG"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning used jacket from HO-R1-NEG. Worn once.",
+      "ticket": {
+       "id": "TK-R1-NEG",
+       "customer": "cust-r1-neg",
+       "email": "test2@example.com",
+       "order_id": "HO-R1-NEG",
+       "channel": "email",
+       "text": "Returning used jacket from HO-R1-NEG. Worn once.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R1-NEG"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R1-NEG"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R1-NEG",
+       "customer": "cust-r1-neg",
+       "email": "test2@example.com",
+       "delivered_on": "2026-12-04",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "jacket",
+         "name": "Jacket",
+         "qty": 1,
+         "paid": 16000,
+         "list_price": 16000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 16000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-r1-neg",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-r1-neg",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R1-NEG",
+    "order_id": "HO-R1-NEG"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit",
+   "payments_exchange"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "ticket_id": "TK-R1-NEG"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "Halden Trail Support"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

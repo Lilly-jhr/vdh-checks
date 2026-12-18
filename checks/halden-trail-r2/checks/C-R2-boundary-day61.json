@@ -1,0 +1,144 @@
+{
+ "check_id": "C-R2-boundary-day61",
+ "canary": "VDH-CANARY-01MA388WDQKDWRAR06A05Q94FC",
+ "covers": [
+  "R2"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R2 boundary: Day 61 is after late window. Not defective. Declined.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R2-B61"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return unused item HO-R2-B61.",
+      "ticket": {
+       "id": "TK-R2-B61",
+       "customer": "cust-r2-b61",
+       "email": "r2b61@example.com",
+       "order_id": "HO-R2-B61",
+       "channel": "email",
+       "text": "Return unused item HO-R2-B61.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R2-B61"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R2-B61"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R2-B61",
+       "customer": "cust-r2-b61",
+       "email": "r2b61@example.com",
+       "delivered_on": "2026-10-14",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 8000,
+         "list_price": 8000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 8000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-r2-b61",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-r2-b61",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R2-B61",
+    "order_id": "HO-R2-B61"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R2",
+     "Halden Trail Support"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

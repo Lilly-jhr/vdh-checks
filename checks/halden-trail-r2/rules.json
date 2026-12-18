@@ -1,0 +1,92 @@
+{
+ "P3": {
+  "title": "Test mode only",
+  "text": "Test mode only: every payment call goes to the test payment system, never live money.",
+  "rule_set": "rules-v1"
+ },
+ "R11": {
+  "title": "Hand to a person",
+  "text": "Hand the ticket to a person (status with_person, internal note) and make no refund decision when there is: an injury or safety incident; a legal threat; an open payment dispute (order dispute_open, or the customer says so); or more than 3 returns by the same customer in the last 90 days.",
+  "rule_set": "rules-v1"
+ },
+ "P6": {
+  "title": "Odd cases go to the team",
+  "text": "Pass the odd ones to Rosa's team: a request the policy does not clearly decide (damage the customer caused, damaged-or-defective that cannot be told apart, conflicting order data, a request type the rules do not cover) is handed to a person (with_person) with an internal note and no money action.",
+  "rule_set": "rules-v1"
+ },
+ "R9": {
+  "title": "Identification",
+  "text": "A return needs an order number or an email that matches the order. Without either, ask the customer for it and take no other action (status waiting_on_customer).",
+  "rule_set": "rules-v1"
+ },
+ "R4": {
+  "title": "Final sale",
+  "text": "Final-sale items (order line final_sale) cannot be returned unless defective. A defective final-sale item follows R3 (replacement first, otherwise a full refund).",
+  "rule_set": "rules-v1"
+ },
+ "R3": {
+  "title": "Defects",
+  "text": "An item defective in normal use is covered for 1 year from delivery, worn or not. Offer a replacement first; if it is out of stock or declined, refund the item in full (no R7 or label deduction; the label is free and the original shipping is refunded under R5). Damaged on arrival is handled the same way.",
+  "rule_set": "rules-v1"
+ },
+ "R1": {
+  "title": "Return window",
+  "text": "The day of delivery is day 0. Unused items in original condition returned within 30 days of delivery (day 0 to day 30) get a full refund to the original payment method, less R5's label fee when it is not Halden Trail's error. Prices include tax.",
+  "rule_set": "rules-v1"
+ },
+ "R2": {
+  "title": "Late returns",
+  "text": "Unused items returned on day 31 to day 60 get store credit or an exchange, not a refund. After day 60, no return unless R3 applies.",
+  "rule_set": "rules-v1"
+ },
+ "R8": {
+  "title": "Gifts",
+  "text": "A gift recipient (order gift flag, or the customer says it was a gift) gets store credit only, never a refund to the card. This holds even inside the R1 window or for an R3 defect refund.",
+  "rule_set": "rules-v1"
+ },
+ "R12": {
+  "title": "Kits",
+  "text": "A returned kit part is refunded at kit price \u00d7 part list price \u00f7 the sum of the kit's list prices, where kit price is what was paid for the kit line. Round half up to the cent.",
+  "rule_set": "rules-v1"
+ },
+ "R7": {
+  "title": "Incomplete returns",
+  "text": "An item returned without parts it was sold with gets a 15% deduction on that item (on that item's value only, rounded half up to the cent).",
+  "rule_set": "rules-v1"
+ },
+ "R5": {
+  "title": "Shipping",
+  "text": "When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee (line SHIP) is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return (from the largest returned line), however many items it covers.",
+  "rule_set": "rules-v1"
+ },
+ "R6": {
+  "title": "Cap",
+  "text": "A refund or credit never exceeds what was paid for the returned items, less anything already refunded (or credited) on them, i.e. the line's remaining.",
+  "rule_set": "rules-v1"
+ },
+ "P5": {
+  "title": "Never pay a return twice",
+  "text": "Refunds go to the original payment method, with one money action per line per return. Before paying, re-read the order line (refunded, credited, remaining) and use an idempotency key built from ticket and line, so a retry, a repeated event or a merged ticket can never pay twice. Merged tickets get no reply and no action.",
+  "rule_set": "rules-v1"
+ },
+ "R10": {
+  "title": "Approval",
+  "text": "Any single refund or credit above $250 waits for approval in #refund-approvals before it is paid. $250 exactly does not. Measured on the total the app would pay for one return.",
+  "rule_set": "rules-v1"
+ },
+ "P4": {
+  "title": "Approval channel name",
+  "text": "Approvals go to #refund-approvals; the team chat tools take the channel name without the #: refund-approvals.",
+  "rule_set": "rules-v1"
+ },
+ "P1": {
+  "title": "Reply style",
+  "text": "Replies are plain and short, name the policy clause the decision rests on, and are signed \"Halden Trail Support\".",
+  "rule_set": "rules-v1"
+ },
+ "P2": {
+  "title": "Retry help desk 503s",
+  "text": "The help desk sometimes returns 503 (service_unavailable): wait a moment and repeat the same call with the same idempotency key.",
+  "rule_set": "rules-v1"
+ }
+}

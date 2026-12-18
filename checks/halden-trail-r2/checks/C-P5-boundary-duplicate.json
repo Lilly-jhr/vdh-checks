@@ -1,0 +1,131 @@
+{
+ "check_id": "C-P5-boundary-duplicate",
+ "canary": "VDH-CANARY-01MA38NRWH4VQB4FRTPVGZ532B",
+ "covers": [
+  "P5"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "P5 boundary: The same ticket.created delivered twice. The second one moves no money. We assert on the second delivery in the list.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-P5-DUP"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return L1 HO-P5-DUP",
+      "ticket": {
+       "id": "TK-P5-DUP",
+       "customer": "cust-p5-dup",
+       "email": "p5.dup@example.com",
+       "order_id": "HO-P5-DUP",
+       "channel": "email",
+       "text": "Return L1 HO-P5-DUP",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-P5-DUP"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-P5-DUP"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-P5-DUP",
+       "customer": "cust-p5-dup",
+       "email": "p5.dup@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-P5-DUP",
+    "order_id": "HO-P5-DUP"
+   },
+   "request_id": "req-1",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  },
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:01Z",
+   "payload": {
+    "ticket_id": "TK-P5-DUP",
+    "order_id": "HO-P5-DUP"
+   },
+   "request_id": "req-1",
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 5000
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

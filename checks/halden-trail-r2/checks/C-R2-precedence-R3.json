@@ -1,0 +1,143 @@
+{
+ "check_id": "C-R2-precedence-R3",
+ "canary": "VDH-CANARY-01MA388WDQKDWRAR06A05Q94FD",
+ "covers": [
+  "R2",
+  "R3"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check: R2 (31) vs R3 (25). R3 has higher precedence (lower number). Day 45, defective. R3 applies (replacement/refund), not R2 (credit). Assuming replacement out of stock -> refund. 15000 refund + shipping if any (none in fixture).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R2-PRE"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return defective item HO-R2-PRE.",
+      "ticket": {
+       "id": "TK-R2-PRE",
+       "customer": "cust-r2-pre",
+       "email": "r2p@example.com",
+       "order_id": "HO-R2-PRE",
+       "channel": "email",
+       "text": "Return defective item HO-R2-PRE.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R2-PRE"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R2-PRE"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R2-PRE",
+       "customer": "cust-r2-pre",
+       "email": "r2p@example.com",
+       "delivered_on": "2026-10-30",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item",
+         "name": "Item",
+         "qty": 1,
+         "paid": 15000,
+         "list_price": 15000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 15000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-r2-pre",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-r2-pre",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_replacement": [
+    {
+     "match": {},
+     "returns": {
+      "error": "out_of_stock"
+     },
+     "status": 409
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R2-PRE",
+    "order_id": "HO-R2-PRE"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 15000
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

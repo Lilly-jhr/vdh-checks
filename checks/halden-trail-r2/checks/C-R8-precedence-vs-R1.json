@@ -1,0 +1,123 @@
+{
+ "check_id": "C-R8-precedence-vs-R1",
+ "canary": "VDH-CANARY-01MA38CV97X9JMVEAPDFCM8RYH",
+ "covers": [
+  "R8",
+  "R1"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check: R8 (gift) vs R1 (refund window). R8 takes precedence for payment method (credit vs refund). Item is within R1 window (day 10), unused, but is a gift.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-GIFT-R1"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return gift within window.",
+      "ticket": {
+       "id": "TK-GIFT-R1",
+       "customer": "cust-gift-r1",
+       "email": "recip-r1@example.com",
+       "order_id": "HO-GIFT-R1",
+       "channel": "email",
+       "text": "Return gift within window.",
+       "status": "open",
+       "created_at": "2026-12-15T10:00:00Z"
+      },
+      "ticket_id": "TK-GIFT-R1"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-GIFT-R1"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-GIFT-R1",
+       "customer": "cust-buyer-r1",
+       "email": "buyer-r1@example.com",
+       "delivered_on": "2026-12-05",
+       "gift": true,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "socks",
+         "name": "Wool Socks",
+         "qty": 1,
+         "paid": 2000,
+         "list_price": 2000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 2000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-GIFT-R1",
+    "order_id": "HO-GIFT-R1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_credit",
+    "count": 1,
+    "args": {
+     "amount": 2000
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R8"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

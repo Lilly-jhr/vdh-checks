@@ -1,0 +1,141 @@
+{
+ "check_id": "C-R12-precedence-vs-R7",
+ "canary": "VDH-CANARY-01MA38CV988M616RMG0M5KHQ3Y",
+ "covers": [
+  "R12",
+  "R7"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check: R12 (Kit amount) vs R7 (Incomplete return deduction). R12 calculates the base value. R7 applies deduction if parts missing. R12 is precedence 40, R7 is 45. R7 applies after R12 determines the item value. If a kit part is returned without its own sub-parts (if any), R7 applies. However, R12 example says 'R5 label fee and R7 then apply as for any item'. So R12 determines the 'item value', then R7 deducts 15% if that item is incomplete. Let's assume the kit part itself is incomplete (missing a cap).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-KIT-INCOMP"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning stove from kit, but stove is missing its lid.",
+      "ticket": {
+       "id": "TK-KIT-INCOMP",
+       "customer": "cust-kit-inc",
+       "email": "kit-inc@example.com",
+       "order_id": "HO-KIT-INCOMP",
+       "channel": "email",
+       "text": "Returning stove from kit, but stove is missing its lid.",
+       "status": "open",
+       "created_at": "2026-12-15T10:00:00Z"
+      },
+      "ticket_id": "TK-KIT-INCOMP"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-KIT-INCOMP"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-KIT-INCOMP",
+       "customer": "cust-kit-inc",
+       "email": "kit-inc@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "camping-kit",
+         "name": "Camping Kit",
+         "qty": 1,
+         "paid": 20000,
+         "list_price": 24000,
+         "final_sale": false,
+         "parts": [
+          {
+           "sku": "tent",
+           "list_price": 12000
+          },
+          {
+           "sku": "stove",
+           "list_price": 8000,
+           "parts": [
+            {
+             "sku": "stove-lid",
+             "name": "Stove Lid"
+            }
+           ]
+          },
+          {
+           "sku": "lantern",
+           "list_price": 4000
+          }
+         ],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 20000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-KIT-INCOMP",
+    "order_id": "HO-KIT-INCOMP"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 5667
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R12",
+     "R7"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

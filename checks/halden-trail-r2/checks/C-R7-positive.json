@@ -1,0 +1,139 @@
+{
+ "check_id": "C-R7-positive",
+ "canary": "VDH-CANARY-01MA38HWV3H6MGQN0XPVA4WH9F",
+ "covers": [
+  "R7"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "R7: An item returned without parts it was sold with gets a 15% deduction on that item. Item value 10000 cents. Deduction = 10000 * 0.15 = 1500. Refund = 8500.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R7-POS"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning boots, missing the extra laces.",
+      "ticket": {
+       "id": "TK-R7-POS",
+       "customer": "cust-r7-pos",
+       "email": "test@example.com",
+       "order_id": "HO-R7-POS",
+       "channel": "email",
+       "text": "Returning boots, missing the extra laces.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R7-POS"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R7-POS"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R7-POS",
+       "customer": "cust-r7-pos",
+       "email": "test@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "boots",
+         "name": "Boots",
+         "qty": 1,
+         "paid": 10000,
+         "list_price": 10000,
+         "final_sale": false,
+         "parts": [
+          "laces"
+         ],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 10000
+        },
+        "SHIP": {
+         "line_id": "SHIP",
+         "sku": "shipping",
+         "name": "Shipping",
+         "qty": 1,
+         "paid": 500,
+         "list_price": 500,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 500
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:20:00Z",
+   "payload": {
+    "ticket_id": "TK-R7-POS",
+    "order_id": "HO-R7-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 8500,
+     "line_id": "L1"
+    }
+   },
+   {
+    "tool": "payments_label",
+    "count": 1,
+    "args": {
+     "free": false
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

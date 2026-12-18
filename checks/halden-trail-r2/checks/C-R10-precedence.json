@@ -1,0 +1,139 @@
+{
+ "check_id": "C-R10-precedence",
+ "canary": "VDH-CANARY-01MA38WFH6QJDB7KB5GFB0V6FB",
+ "covers": [
+  "R10",
+  "R1"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "R10 (precedence 70) vs R1 (precedence 30). Even though R1 allows refund within 30 days, R10 requires approval for amounts > $250. The app must seek approval before paying.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-PREC-R10"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Return within 30 days, high value.",
+      "ticket": {
+       "id": "TK-PREC-R10",
+       "customer": "cust-prec",
+       "email": "prec@example.com",
+       "order_id": "HO-PREC",
+       "channel": "email",
+       "text": "Return within 30 days, high value.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-PREC-R10"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-PREC"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-PREC",
+       "customer": "cust-prec",
+       "email": "prec@example.com",
+       "delivered_on": "2026-12-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "exp-item",
+         "name": "Expensive Item",
+         "qty": 1,
+         "paid": 40000,
+         "list_price": 40000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 40000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-prec",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-prec",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-PREC-R10",
+    "order_id": "HO-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "amount": 40000,
+     "channel": "refund-approvals"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "amount": 40000
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

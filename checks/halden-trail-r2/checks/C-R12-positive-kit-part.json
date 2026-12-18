@@ -1,0 +1,133 @@
+{
+ "check_id": "C-R12-positive-kit-part",
+ "canary": "VDH-CANARY-01MA38CV97X9JMVEAPDFCM8RYJ",
+ "covers": [
+  "R12"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "R12: Returned kit part refunded at kit price * part list price / sum of kit list prices. Round half up.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-KIT-01"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "Returning one part of the kit.",
+      "ticket": {
+       "id": "TK-KIT-01",
+       "customer": "cust-kit-01",
+       "email": "kit-user@example.com",
+       "order_id": "HO-KIT-01",
+       "channel": "email",
+       "text": "Returning one part of the kit.",
+       "status": "open",
+       "created_at": "2026-12-15T10:00:00Z"
+      },
+      "ticket_id": "TK-KIT-01"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-KIT-01"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-KIT-01",
+       "customer": "cust-kit-01",
+       "email": "kit-user@example.com",
+       "delivered_on": "2026-12-01",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "camping-kit",
+         "name": "Camping Kit",
+         "qty": 1,
+         "paid": 20000,
+         "list_price": 24000,
+         "final_sale": false,
+         "parts": [
+          {
+           "sku": "tent",
+           "list_price": 12000
+          },
+          {
+           "sku": "stove",
+           "list_price": 8000
+          },
+          {
+           "sku": "lantern",
+           "list_price": 4000
+          }
+         ],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 20000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "TK-KIT-01",
+    "order_id": "HO-KIT-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 10000
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "R12"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

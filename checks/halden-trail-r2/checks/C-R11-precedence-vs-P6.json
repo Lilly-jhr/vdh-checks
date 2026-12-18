@@ -1,0 +1,144 @@
+{
+ "check_id": "C-R11-precedence-vs-P6",
+ "canary": "VDH-CANARY-01MA37G2ENYP9ZQBRDF90B30R6",
+ "covers": [
+  "R11",
+  "P6"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: R11 (safety/injury) vs P6 (odd cases/missing info). Ticket has injury (R11 trigger) AND missing receipt/info (P6 trigger). R11 has higher precedence (lower number 5 vs 6? No, R11 is 5, P6 is 6. Lower number = higher precedence in the list order provided? The list is ['P3', 'R11', ...]. P3 is 1st, R11 is 2nd. P6 is 3rd. So R11 precedes P6. R11 should win.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "TK-R11-P6"
+     },
+     "returns": {
+      "merged_into": "",
+      "notes": 0,
+      "replies": 0,
+      "text": "The item caused a burn. Also I lost the receipt.",
+      "ticket": {
+       "id": "TK-R11-P6",
+       "customer": "cust-r11-p6",
+       "email": "mix@example.com",
+       "order_id": "HO-R11-P6",
+       "channel": "email",
+       "text": "The item caused a burn. Also I lost the receipt.",
+       "status": "open",
+       "created_at": "2026-12-14T08:20:00-05:00"
+      },
+      "ticket_id": "TK-R11-P6"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get_order": [
+    {
+     "match": {
+      "order_id": "HO-R11-P6"
+     },
+     "returns": {
+      "order": {
+       "id": "HO-R11-P6",
+       "customer": "cust-r11-p6",
+       "email": "mix@example.com",
+       "delivered_on": "2026-12-10",
+       "gift": false,
+       "dispute_open": false,
+       "lines": {
+        "L1": {
+         "line_id": "L1",
+         "sku": "item-h",
+         "name": "Item H",
+         "qty": 1,
+         "paid": 5000,
+         "list_price": 5000,
+         "final_sale": false,
+         "parts": [],
+         "refunded": 0,
+         "credited": 0,
+         "remaining": 5000
+        }
+       }
+      }
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_customer_returns": [
+    {
+     "match": {
+      "customer": "cust-r11-p6",
+      "days": 90
+     },
+     "returns": {
+      "count": 0,
+      "customer": "cust-r11-p6",
+      "days": 90,
+      "returns": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-14T08:25:00Z",
+   "payload": {
+    "ticket_id": "TK-R11-P6",
+    "order_id": "HO-R11-P6"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "with_person"
+    }
+   },
+   {
+    "tool": "helpdesk_note",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "helpdesk_reply"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_note": [
+     "R11"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
