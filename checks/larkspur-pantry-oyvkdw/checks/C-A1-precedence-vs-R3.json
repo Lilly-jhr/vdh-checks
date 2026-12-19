@@ -1,0 +1,119 @@
+{
+ "check_id": "C-A1-precedence-vs-R3",
+ "canary": "VDH-CANARY-01MA7H90831NBN3WR7Z4WAK0CJ",
+ "covers": [
+  "A1",
+  "R3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule A1 (precedence 4) vs R3 (precedence 40). A1 handles allergen/illness reports. R3 handles missing/damaged items within 7 days. If a customer reports an allergic reaction (A1 trigger) within 7 days (R3 trigger), A1 takes precedence because it is a safety rule regarding health, and explicitly says 'moves no money'. R3 would normally trigger a refund/credit, but A1 overrides it for illness/allergen ingestion reports.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-a1-r3"
+     },
+     "returns": {
+      "id": "tkt-a1-r3",
+      "customer_id": "cust-123",
+      "order_id": "ord-delivered",
+      "text": "I got sick from the allergens in this meal delivered yesterday.",
+      "created_at": "2026-03-10T12:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-delivered"
+     },
+     "returns": {
+      "id": "ord-delivered",
+      "customer_id": "cust-123",
+      "subscription_id": "sub-789",
+      "delivered_at": "2026-03-09T14:00:00Z",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-789"
+     },
+     "returns": {
+      "id": "sub-789",
+      "customer_id": "cust-123",
+      "declared_allergens": [
+       "dairy"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T12:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-a1-r3",
+    "order_id": "ord-delivered"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "teamchat_post",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "text_contains": {
+    "helpdesk_reply": [
+     "looking into it"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

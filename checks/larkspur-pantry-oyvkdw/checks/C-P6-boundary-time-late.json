@@ -1,0 +1,52 @@
+{
+ "check_id": "C-P6-boundary-time-late",
+ "canary": "VDH-CANARY-01MA7JEHW2TC28CZWQKRZ45N44",
+ "covers": [
+  "P6"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule P6 boundary: Just after the Monday 09:00 cutoff. If the job is delayed by 1 minute, it should still process the same week.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-03-09T09:01:00Z",
+   "payload": {
+    "week": "2026-W11"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {
+     "week": "2026-W11"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

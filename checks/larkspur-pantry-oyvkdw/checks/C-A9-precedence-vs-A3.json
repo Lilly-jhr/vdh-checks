@@ -1,0 +1,126 @@
+{
+ "check_id": "C-A9-precedence-vs-A3",
+ "canary": "VDH-CANARY-01MA7JDG2HA90MB1A6BVAMQZHE",
+ "covers": [
+  "A9",
+  "A3"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "A3 merges duplicate tickets. A9 prevents double money movement. If two tickets exist for the same item, A3 should merge them so only one action happens. A9 ensures that even if they weren't merged, money wouldn't move twice. This check verifies that when a duplicate ticket is found (A3), it is merged, and thus A9's double-refund prevention is implicitly satisfied by the merge. The precedence is A3 (routing) before A9 (money safety).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-sep-002"
+     },
+     "returns": {
+      "id": "t-sep-002",
+      "customer": "cust-111",
+      "order_id": "ord-xyz",
+      "text": "Missing beef.",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-xyz"
+     },
+     "returns": {
+      "id": "ord-xyz",
+      "customer": "cust-111",
+      "delivered_at": "2026-12-14T10:00:00Z",
+      "items": [
+       {
+        "id": "item-beef",
+        "name": "Beef",
+        "price_cents": 1500
+       }
+      ],
+      "gift_card": false,
+      "final_sale": false
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-xyz"
+     },
+     "returns": {
+      "refunded_cents": 0,
+      "credited_cents": 0,
+      "remaining_refundable_cents": 1500
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-xyz"
+     },
+     "returns": {
+      "ticket_ids": [
+       "t-sep-001"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-sep-002",
+    "order_id": "ord-xyz"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_merge",
+    "count": 1,
+    "args": {
+     "ticket_id": "t-sep-002",
+     "into_ticket_id": "t-sep-001"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

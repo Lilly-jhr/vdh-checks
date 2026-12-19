@@ -1,0 +1,114 @@
+{
+ "check_id": "C-P3-boundary-ineligible-7days-1hr",
+ "canary": "VDH-CANARY-01MA7J2NN12EX0FB1WWAT0N7QH",
+ "covers": [
+  "R3",
+  "P3"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R3: Past 7 days (7 days + 1 hour) is not auto-compensated. P3 does not apply. Hand to person.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-bnd-02"
+     },
+     "returns": {
+      "id": "t-bnd-02",
+      "customer": "c4",
+      "order_id": "o4",
+      "text": "Missing Pork.",
+      "created_at": "2026-03-21T15:00:00+00:00"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "o4"
+     },
+     "returns": {
+      "id": "o4",
+      "customer": "c4",
+      "delivered_at": "2026-03-14T14:00:00+00:00",
+      "items": [
+       {
+        "name": "Pork",
+        "price_cents": 1250
+       }
+      ],
+      "gift_card": false,
+      "final_sale": false
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "o4"
+     },
+     "returns": {
+      "refunded_cents": 0,
+      "credited_cents": 0,
+      "remaining_refundable_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-21T15:00:00Z",
+   "payload": {
+    "ticket_id": "t-bnd-02",
+    "order_id": "o4"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_post",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "teamchat_post": [
+     "hand to person"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

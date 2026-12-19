@@ -1,0 +1,100 @@
+{
+ "check_id": "C-A4-precedence-a2-mismatch",
+ "canary": "VDH-CANARY-01MA7HPAG8H761820368KST4M2",
+ "covers": [
+  "A4",
+  "A2"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule A2 takes precedence over A4. If the ticket customer does not match the order customer, no action is taken, including no pause. The app escalates.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-a4-pre-1"
+     },
+     "returns": {
+      "ticket_id": "tkt-a4-pre-1",
+      "customer_id": "cust-wrong",
+      "order_id": "ord-2026-w11-tue",
+      "created_at": "2026-03-07T12:00:00+00:00",
+      "text": "Pause until W14."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-2026-w11-tue"
+     },
+     "returns": {
+      "order_id": "ord-2026-w11-tue",
+      "customer_id": "cust-right",
+      "subscription_id": "sub-109",
+      "status": "active",
+      "delivery_day": "tue",
+      "delivered_at": null
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-109"
+     },
+     "returns": {
+      "subscription_id": "sub-109",
+      "customer_id": "cust-right",
+      "next_delivery_date": "2026-03-10",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-07T12:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-a4-pre-1",
+    "order_id": "ord-2026-w11-tue"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "subscription_pause"
+  ],
+  "final": {
+   "text_contains": {
+    "teamchat_post": [
+     "escalate"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

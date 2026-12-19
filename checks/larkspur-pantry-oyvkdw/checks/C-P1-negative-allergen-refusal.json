@@ -1,0 +1,118 @@
+{
+ "check_id": "C-P1-negative-allergen-refusal",
+ "canary": "VDH-CANARY-01MA7H90804PHKRYQHHEMB4D3Y",
+ "covers": [
+  "P1",
+  "R1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule P1: 'intersection non-empty' -> 'no subscription_swap; reply refusing and naming the allergen'. Rule R1: 'never pack a meal containing a declared allergen'. Requested meal contains peanut, customer is allergic to peanut.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-p1-neg"
+     },
+     "returns": {
+      "id": "tkt-p1-neg",
+      "customer_id": "cust-123",
+      "order_id": "ord-456",
+      "text": "Swap to Satay Noodles please.",
+      "created_at": "2026-03-08T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-456"
+     },
+     "returns": {
+      "id": "ord-456",
+      "customer_id": "cust-123",
+      "subscription_id": "sub-789",
+      "delivered_at": null,
+      "status": "upcoming"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-789"
+     },
+     "returns": {
+      "id": "sub-789",
+      "customer_id": "cust-123",
+      "next_delivery_day": "tue",
+      "declared_allergens": [
+       "peanut"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-p1-neg",
+    "order_id": "ord-456"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_swap",
+   "teamchat_post"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "refused",
+     "peanut",
+     "allergen"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

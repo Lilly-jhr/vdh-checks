@@ -1,0 +1,141 @@
+{
+ "check_id": "C-P3-positive-missing-refund",
+ "canary": "VDH-CANARY-01MA7J2NN0C50NPDR63MY2J425",
+ "covers": [
+  "P3"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "P3: Missing items are refunded to the card at the meal's price. AP1: Approval required for amount > 0.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-miss-01"
+     },
+     "returns": {
+      "id": "t-miss-01",
+      "customer": "c1",
+      "order_id": "o1",
+      "text": "My Salmon was missing.",
+      "created_at": "2026-03-15T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "o1"
+     },
+     "returns": {
+      "id": "o1",
+      "customer": "c1",
+      "delivered_at": "2026-03-14T14:00:00+00:00",
+      "items": [
+       {
+        "name": "Salmon",
+        "price_cents": 1200
+       }
+      ],
+      "gift_card": false,
+      "final_sale": false
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "o1"
+     },
+     "returns": {
+      "refunded_cents": 0,
+      "credited_cents": 0,
+      "remaining_refundable_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-miss-01",
+    "order_id": "o1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  },
+  {
+   "kind": "approval.decided",
+   "virtual_now": "2026-03-15T10:05:00Z",
+   "payload": {
+    "approval_id": "app-01",
+    "decision": "approved",
+    "subject": "t-miss-01",
+    "amount": 1200
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "amount": 1200,
+     "channel": "approvals",
+     "subject": "t-miss-01"
+    }
+   },
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 1200,
+     "order_id": "o1"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_issue_credit",
+   "subscription_swap"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

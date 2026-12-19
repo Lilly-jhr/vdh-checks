@@ -1,0 +1,109 @@
+{
+ "check_id": "C-A3-precedence-A2",
+ "canary": "VDH-CANARY-01MA7HE52Q5A5AZ2XB9YXZ4K2F",
+ "covers": [
+  "A2",
+  "A3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: A2 (identification) precedes A3 (routing/merge). If the ticket is from a non-matching customer (A2 fail), the app must not merge it with any existing ticket for that order (which belongs to someone else). A2 forces escalation before A3 can act.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-a3-bad-dup"
+     },
+     "returns": {
+      "id": "tkt-a3-bad-dup",
+      "customer_email": "hacker@example.com",
+      "order_id": "ord-a3-500",
+      "text": "Refund me.",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-a3-500"
+     },
+     "returns": {
+      "id": "ord-a3-500",
+      "customer_email": "victim@example.com",
+      "subscription_id": "sub-a3-66",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-a3-500"
+     },
+     "returns": {
+      "ticket_ids": [
+       "tkt-victim-old"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-a3-bad-dup",
+    "order_id": "ord-a3-500"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   },
+   {
+    "tool": "teamchat_post",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "helpdesk_merge",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

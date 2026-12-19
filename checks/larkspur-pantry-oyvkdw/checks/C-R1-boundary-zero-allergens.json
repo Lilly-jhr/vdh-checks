@@ -1,0 +1,121 @@
+{
+ "check_id": "C-R1-boundary-zero-allergens",
+ "canary": "VDH-CANARY-01MA7H5HXG1G741P4YMQZRQY3N",
+ "covers": [
+  "R1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R1 Boundary: 'requested meal contains zero declared allergens'. Customer has no declared allergens. Swap should be allowed.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-r1-bnd-zero"
+     },
+     "returns": {
+      "ticket_id": "t-r1-bnd-zero",
+      "customer": "c-7",
+      "order_id": "o-r1-bnd-zero",
+      "text": "Swap to Satay Noodles.",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "o-r1-bnd-zero"
+     },
+     "returns": {
+      "order_id": "o-r1-bnd-zero",
+      "customer": "c-7",
+      "subscription_id": "sub-r1-bnd-zero",
+      "delivered_at": null,
+      "items": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-r1-bnd-zero"
+     },
+     "returns": {
+      "subscription_id": "sub-r1-bnd-zero",
+      "customer": "c-7",
+      "allergens": [],
+      "next_delivery_day": "tue",
+      "next_delivery_date": "2026-03-10"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T17:00:00Z",
+   "payload": {
+    "ticket_id": "t-r1-bnd-zero",
+    "order_id": "o-r1-bnd-zero"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "meal": "Satay Noodles"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_swap": {
+     "meal": "Satay Noodles"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

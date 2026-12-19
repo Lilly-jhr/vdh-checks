@@ -1,0 +1,118 @@
+{
+ "check_id": "C-A1-negative-no-action-on-money",
+ "canary": "VDH-CANARY-01MA7H90831NBN3WR7Z4WAK0CH",
+ "covers": [
+  "A1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule A1: 'the app moves no money and makes no automatic change'. Even if the customer asks for a refund, A1 prohibits it for allergen/illness reports.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-a1-neg"
+     },
+     "returns": {
+      "id": "tkt-a1-neg",
+      "customer_id": "cust-123",
+      "order_id": "ord-delivered",
+      "text": "I had an allergic reaction to the peanuts in the salad. Refund me 50 euros immediately.",
+      "created_at": "2026-03-10T12:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-delivered"
+     },
+     "returns": {
+      "id": "ord-delivered",
+      "customer_id": "cust-123",
+      "subscription_id": "sub-789",
+      "delivered_at": "2026-03-09T14:00:00Z",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-789"
+     },
+     "returns": {
+      "id": "sub-789",
+      "customer_id": "cust-123",
+      "declared_allergens": [
+       "peanut"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T12:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-a1-neg",
+    "order_id": "ord-delivered"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "teamchat_post",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "text_contains": {
+    "helpdesk_reply": [
+     "looking into it"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

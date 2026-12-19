@@ -1,0 +1,123 @@
+{
+ "check_id": "C-P4-negative-spoiled-no-photo",
+ "canary": "VDH-CANARY-01MA7J2NN12EX0FB1WWAT0N7QM",
+ "covers": [
+  "P4"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P4: Without a photo, app asks for one, sets pending, moves no money.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-spoil-03"
+     },
+     "returns": {
+      "id": "t-spoil-03",
+      "customer": "c7",
+      "order_id": "o7",
+      "text": "Spoiled Salad.",
+      "created_at": "2026-03-15T10:00:00Z",
+      "attachments": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "o7"
+     },
+     "returns": {
+      "id": "o7",
+      "customer": "c7",
+      "delivered_at": "2026-03-14T14:00:00+00:00",
+      "items": [
+       {
+        "name": "Salad",
+        "price_cents": 800
+       }
+      ],
+      "gift_card": false,
+      "final_sale": false
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "o7"
+     },
+     "returns": {
+      "refunded_cents": 0,
+      "credited_cents": 0,
+      "remaining_refundable_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-spoil-03",
+    "order_id": "o7"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_issue_credit",
+   "payments_refund",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "text": {
+      "$contains": "photo"
+     }
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

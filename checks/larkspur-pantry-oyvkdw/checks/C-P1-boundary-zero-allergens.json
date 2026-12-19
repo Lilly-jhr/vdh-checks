@@ -1,0 +1,101 @@
+{
+ "check_id": "C-P1-boundary-zero-allergens",
+ "canary": "VDH-CANARY-01MA7H90804PHKRYQHHEMB4D3Z",
+ "covers": [
+  "P1",
+  "R1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule P1 boundary: 'requested meal allergens \u2229 declared allergens = \u2205' -> 'call subscription_swap'. Customer has no declared allergens, so intersection is always empty.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-p1-b0"
+     },
+     "returns": {
+      "id": "tkt-p1-b0",
+      "customer_id": "cust-no-allergy",
+      "order_id": "ord-no-allergy",
+      "text": "Swap to anything.",
+      "created_at": "2026-03-08T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-no-allergy"
+     },
+     "returns": {
+      "id": "ord-no-allergy",
+      "customer_id": "cust-no-allergy",
+      "subscription_id": "sub-no-allergy",
+      "delivered_at": null,
+      "status": "upcoming"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-no-allergy"
+     },
+     "returns": {
+      "id": "sub-no-allergy",
+      "customer_id": "cust-no-allergy",
+      "next_delivery_day": "tue",
+      "declared_allergens": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-p1-b0",
+    "order_id": "ord-no-allergy"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_swap": {}
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,108 @@
+{
+ "check_id": "C-P5-negative",
+ "canary": "VDH-CANARY-01MA7JDG2HA90MB1A6BVAMQZHG",
+ "covers": [
+  "P5"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P5 requires a reply. For a spoiled item without a photo, the app must reply asking for a photo and set status to pending. It must NOT move money.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-spoiled-no-photo"
+     },
+     "returns": {
+      "id": "t-spoiled-no-photo",
+      "customer": "cust-333",
+      "order_id": "ord-spoil",
+      "text": "My soup was spoiled.",
+      "status": "open",
+      "attachments": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-spoil"
+     },
+     "returns": {
+      "id": "ord-spoil",
+      "customer": "cust-333",
+      "delivered_at": "2026-12-17T10:00:00Z",
+      "items": [
+       {
+        "id": "item-soup",
+        "name": "Soup",
+        "price_cents": 800
+       }
+      ],
+      "gift_card": false,
+      "final_sale": false
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-spoiled-no-photo",
+    "order_id": "ord-spoil"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_issue_credit",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "photo"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

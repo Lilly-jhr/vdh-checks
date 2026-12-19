@@ -1,0 +1,103 @@
+{
+ "check_id": "C-A7-precedence-vs-A2",
+ "canary": "VDH-CANARY-01MA7HZEBSD9NNTV7KK9E77H1G",
+ "covers": [
+  "A7",
+  "A2"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: A2 (Identity) vs A7 (Office). If the ticket customer does not match the order customer, A2 requires escalation regardless of account type. A7 should not override A2's identity failure.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt-mismatch-001"
+     },
+     "returns": {
+      "ticket_id": "tkt-mismatch-001",
+      "customer_id": "cust-wrong-person",
+      "order_id": "ord-office-456",
+      "text": "Skip my box.",
+      "created_at": "2026-03-10T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-office-456"
+     },
+     "returns": {
+      "order_id": "ord-office-456",
+      "customer_id": "cust-office-123",
+      "subscription_id": "sub-office-789",
+      "account_type": "office",
+      "delivered_at": null,
+      "items": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-mismatch-001",
+    "order_id": "ord-office-456"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_skip",
+   "teamchat_post"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "hand",
+     "person"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,52 @@
+{
+ "check_id": "C-P6-boundary-time-early",
+ "canary": "VDH-CANARY-01MA7JEHW2TC28CZWQKRZ45N43",
+ "covers": [
+  "P6"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule P6 boundary: Just before the Monday 09:00 cutoff. The job should not run yet if triggered early, or if the trigger is strictly time-based. Assuming the delivery kind 'schedule.packing_report' is pushed by the scheduler exactly at 09:00, a delivery arriving at 08:59 is invalid/early. However, since the delivery kind IS the trigger, we test the virtual_now relative to the rule's expectation. If the app checks internal clock vs payload time? No, the app acts on the delivery. The boundary is effectively testing if the app processes the report if the 'virtual_now' in the test harness is slightly off, or if the payload week is correct. Let's test the boundary of the week calculation. ISO week boundaries. Monday 09:00 is the trigger. Boundary: Monday 08:59:59 vs 09:00:00. If the system delivers at 08:59:59, it's technically early. But usually these jobs are exact. Let's test the Week ID boundary instead. End of year week rollover.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-01-05T09:00:00Z",
+   "payload": {
+    "week": "2026-W01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {
+     "week": "2026-W01"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

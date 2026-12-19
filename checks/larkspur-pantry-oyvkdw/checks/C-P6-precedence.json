@@ -1,0 +1,54 @@
+{
+ "check_id": "C-P6-precedence",
+ "canary": "VDH-CANARY-01MA7JEHW2TC28CZWQKRZ45N45",
+ "covers": [
+  "P6",
+  "A5"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check against A5 (Routing). A5 handles skips/swaps during the week. P6 reports them on Monday. The check ensures that P6 does not interfere with A5's operations during the week, and that A5's effects are what P6 summarizes. Since P6 is a scheduled job and A5 is ticket-driven, they don't conflict directly in execution order, but P6 depends on the state A5 creates. This check verifies P6 runs independently of any concurrent ticket processing (simulated by no ticket delivery).",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-03-09T09:00:00Z",
+   "payload": {
+    "week": "2026-W11"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "subscription_skip",
+   "subscription_swap"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

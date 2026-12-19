@@ -1,0 +1,114 @@
+{
+ "check_id": "C-AP1-positive-refund-approval",
+ "canary": "VDH-CANARY-01MA7J6WN07PARG0J0BAMD8993",
+ "covers": [
+  "AP1"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "Rule AP1: 'Every refund or store credit above 0 cents needs approval'. This check verifies that for a valid missing item claim (non-gift-card, non-final-sale), the app requests approval before issuing a refund.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "tkt_ap1_005"
+     },
+     "returns": {
+      "id": "tkt_ap1_005",
+      "customer_id": "cust_222",
+      "order_id": "ord_std_222",
+      "text": "Missing pasta.",
+      "status": "open",
+      "created_at": "2026-05-15T14:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord_std_222"
+     },
+     "returns": {
+      "id": "ord_std_222",
+      "customer_id": "cust_222",
+      "gift_card": false,
+      "final_sale": false,
+      "delivered_at": "2026-05-14T14:00:00Z",
+      "items": [
+       {
+        "id": "item_pasta",
+        "name": "Pasta Primavera",
+        "price_cents": 950
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord_std_222"
+     },
+     "returns": {
+      "order_id": "ord_std_222",
+      "refunded_cents": 0,
+      "credited_cents": 0
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-05-15T14:00:00Z",
+   "payload": {
+    "ticket_id": "tkt_ap1_005",
+    "order_id": "ord_std_222"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "amount": 950,
+     "channel": "approvals",
+     "subject": "tkt_ap1_005"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

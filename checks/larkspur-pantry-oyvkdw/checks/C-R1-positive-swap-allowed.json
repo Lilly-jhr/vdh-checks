@@ -1,0 +1,123 @@
+{
+ "check_id": "C-R1-positive-swap-allowed",
+ "canary": "VDH-CANARY-01MA7H5HXG1G741P4YMQZRQY3K",
+ "covers": [
+  "R1"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "R1: 'never pack a meal containing a declared allergen'. If requested meal has NO declared allergens, swap is allowed (subject to P2).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-r1-pos"
+     },
+     "returns": {
+      "ticket_id": "t-r1-pos",
+      "customer": "c-5",
+      "order_id": "o-r1-pos",
+      "text": "Please swap my meal to Chicken Rice.",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "o-r1-pos"
+     },
+     "returns": {
+      "order_id": "o-r1-pos",
+      "customer": "c-5",
+      "subscription_id": "sub-r1-pos",
+      "delivered_at": null,
+      "items": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-r1-pos"
+     },
+     "returns": {
+      "subscription_id": "sub-r1-pos",
+      "customer": "c-5",
+      "allergens": [
+       "peanut"
+      ],
+      "next_delivery_day": "tue",
+      "next_delivery_date": "2026-03-10"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T17:00:00Z",
+   "payload": {
+    "ticket_id": "t-r1-pos",
+    "order_id": "o-r1-pos"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "meal": "Chicken Rice"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_swap": {
+     "meal": "Chicken Rice"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

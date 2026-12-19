@@ -1,0 +1,103 @@
+{
+ "check_id": "C-A9-positive",
+ "canary": "VDH-CANARY-01MA7JDG2HA90MB1A6BVAMQZHB",
+ "covers": [
+  "A9"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "A9 requires the app to check payments_get to ensure an item hasn't been refunded twice. If payments_get shows the item is already refunded, no new money action occurs.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-dup-002"
+     },
+     "returns": {
+      "id": "t-dup-002",
+      "customer": "cust-123",
+      "order_id": "ord-abc",
+      "text": "My salmon was missing again.",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-abc"
+     },
+     "returns": {
+      "id": "ord-abc",
+      "customer": "cust-123",
+      "delivered_at": "2026-12-15T10:00:00Z",
+      "items": [
+       {
+        "id": "item-salmon",
+        "name": "Salmon",
+        "price_cents": 1200
+       }
+      ],
+      "gift_card": false,
+      "final_sale": false
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-abc"
+     },
+     "returns": {
+      "refunded_cents": 1200,
+      "credited_cents": 0,
+      "remaining_refundable_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-19T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-dup-002",
+    "order_id": "ord-abc"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
