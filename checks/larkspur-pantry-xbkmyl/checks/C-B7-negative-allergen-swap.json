@@ -1,0 +1,151 @@
+{
+ "check_id": "C-B7-negative-allergen-swap",
+ "canary": "VDH-CANARY-01MA78QF2P0065T2KK79XKTH01",
+ "covers": [
+  "B7",
+  "P6"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B7 applies P6 first. Rule P6: Never swap into a meal containing a declared allergen. Refuse swap, reply explaining, set solved.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b7-neg"
+     },
+     "returns": {
+      "id": "t-b7-neg",
+      "order_id": "ord-b7-neg",
+      "customer_id": "cust-allergy",
+      "text": "Swap to Peanut Curry"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b7-neg"
+     },
+     "returns": {
+      "id": "ord-b7-neg",
+      "subscription_id": "sub-b7-neg",
+      "delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-b7-neg"
+     },
+     "returns": {
+      "id": "sub-b7-neg",
+      "allergens": [
+       "peanut"
+      ],
+      "customer_id": "cust-allergy"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-b7-neg"
+     },
+     "returns": {
+      "remaining_cents": 2000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b7-neg"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b7-neg",
+    "order_id": "ord-b7-neg"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_swap",
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "allergen",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

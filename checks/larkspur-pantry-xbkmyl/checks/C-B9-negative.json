@@ -1,0 +1,47 @@
+{
+ "check_id": "C-B9-negative",
+ "canary": "VDH-CANARY-01MA78Z9YM297Q4FAGJPMBGG4S",
+ "covers": [
+  "B9"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B9 implies the report is generated only when the schedule job fires. If no job fires (or an unrelated event occurs), no report should be filed. Here we simulate a non-matching event to ensure no side effects.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-21T09:00:00Z",
+   "payload": {
+    "ticket_id": "tkt-999",
+    "order_id": "ord-999"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "kitchen_file_packing_report"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

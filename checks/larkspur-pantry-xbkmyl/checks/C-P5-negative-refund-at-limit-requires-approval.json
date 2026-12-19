@@ -1,0 +1,149 @@
+{
+ "check_id": "C-P5-negative-refund-at-limit-requires-approval",
+ "canary": "VDH-CANARY-01MA78CZZY9D02EC39WBS73EMW",
+ "covers": [
+  "P5"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Refunds of 30000 cents or more need Aoife's approval. The app must NOT call payments_refund before approval.decided. It calls teamchat_request_approval and sets status pending.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-p5-neg-1"
+     },
+     "returns": {
+      "ticket_id": "t-p5-neg-1",
+      "order_id": "ord-p5-neg-1",
+      "customer_id": "cust-std-2",
+      "created_at": "2026-03-10T10:00:00Z",
+      "text": "Large order missing."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-p5-neg-1"
+     },
+     "returns": {
+      "order_id": "ord-p5-neg-1",
+      "customer_id": "cust-std-2",
+      "subscription_id": "sub-std-2",
+      "delivered_at": "2026-03-09T14:00:00Z",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-std-2"
+     },
+     "returns": {
+      "subscription_id": "sub-std-2",
+      "customer_id": "cust-std-2",
+      "allergens": [],
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-p5-neg-1"
+     },
+     "returns": {
+      "order_id": "ord-p5-neg-1",
+      "remaining_cents": 100000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-p5-neg-1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-p5-neg-1",
+    "order_id": "ord-p5-neg-1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "accounts",
+     "amount": 30000
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "accounts",
+     "amount": 30000
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

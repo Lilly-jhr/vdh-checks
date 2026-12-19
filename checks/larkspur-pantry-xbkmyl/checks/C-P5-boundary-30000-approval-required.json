@@ -1,0 +1,132 @@
+{
+ "check_id": "C-P5-boundary-30000-approval-required",
+ "canary": "VDH-CANARY-01MA78CZZY9D02EC39WBS73EMY",
+ "covers": [
+  "P5"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Boundary check: 30000 cents is exactly the threshold. Inclusive 'or more'. Approval required.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-p5-b2"
+     },
+     "returns": {
+      "ticket_id": "t-p5-b2",
+      "order_id": "ord-p5-b2",
+      "customer_id": "cust-std-4",
+      "created_at": "2026-03-10T10:00:00Z",
+      "text": "Missing item."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-p5-b2"
+     },
+     "returns": {
+      "order_id": "ord-p5-b2",
+      "customer_id": "cust-std-4",
+      "subscription_id": "sub-std-4",
+      "delivered_at": "2026-03-09T14:00:00Z",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-std-4"
+     },
+     "returns": {
+      "subscription_id": "sub-std-4",
+      "customer_id": "cust-std-4",
+      "allergens": [],
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-p5-b2"
+     },
+     "returns": {
+      "order_id": "ord-p5-b2",
+      "remaining_cents": 50000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-p5-b2"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-p5-b2",
+    "order_id": "ord-p5-b2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "accounts",
+     "amount": 30000
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "amount": 30000
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

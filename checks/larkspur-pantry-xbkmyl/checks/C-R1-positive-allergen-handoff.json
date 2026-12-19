@@ -1,0 +1,126 @@
+{
+ "check_id": "C-R1-positive-allergen-handoff",
+ "canary": "VDH-CANARY-01MA780Y4GR7ZVJX6CCEEY9V59",
+ "covers": [
+  "R1"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "R1: 'when a ticket reports a new/forgotten allergen... the app does not change meals itself: it replies warmly... and hands the ticket to a person (helpdesk_set_status open). It moves no money'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-peanut"
+     },
+     "returns": {
+      "ticket_id": "t-peanut",
+      "order_id": "ord-peanut",
+      "customer_id": "cust-peanut",
+      "status": "open",
+      "subject": "Forgot peanuts",
+      "created_at": "2026-08-01T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-peanut"
+     },
+     "returns": {
+      "order_id": "ord-peanut",
+      "customer_id": "cust-peanut",
+      "subscription_id": "sub-peanut",
+      "delivered_at": null
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-peanut"
+     },
+     "returns": {
+      "subscription_id": "sub-peanut",
+      "allergens": [
+       "milk"
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-peanut"
+     },
+     "returns": {
+      "ticket_ids": [
+       "t-peanut"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-08-01T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-peanut",
+    "order_id": "ord-peanut"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "subscription_swap",
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

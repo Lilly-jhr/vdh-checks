@@ -1,0 +1,121 @@
+{
+ "check_id": "C-B5-precedence-office",
+ "canary": "VDH-CANARY-01MA78KVN1MVYFVY5FSTFA30MM",
+ "covers": [
+  "B5",
+  "P4"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule P4 precedes B5 for office customers. 'Office customers... Any... change... needs Tom\u00e1s's approval... first.' B5 says cancel, but P4 requires approval before calling subscription_cancel.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b5-p4"
+     },
+     "returns": {
+      "ticket_id": "t-b5-p4",
+      "order_id": "ord-b5-p4",
+      "customer_id": "office-acme",
+      "text": "Cancel our corporate subscription."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b5-p4"
+     },
+     "returns": {
+      "order_id": "ord-b5-p4",
+      "customer_id": "office-acme",
+      "subscription_id": "sub-b5-p4",
+      "delivery_day": "sat"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b5-p4"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b5-p4",
+    "order_id": "ord-b5-p4"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "office-orders",
+     "amount": 0
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_cancel"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "pending"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

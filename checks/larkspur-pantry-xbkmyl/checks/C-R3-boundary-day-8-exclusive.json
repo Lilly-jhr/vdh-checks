@@ -1,0 +1,138 @@
+{
+ "check_id": "C-R3-boundary-day-8-exclusive",
+ "canary": "VDH-CANARY-01MA78QF2Q2TA66Z5AK22KBF5C",
+ "covers": [
+  "R3"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule R3 boundary: Day 8 is outside window. Not eligible, hand to person.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-r3-b2"
+     },
+     "returns": {
+      "id": "t-r3-b2",
+      "order_id": "ord-r3-b2",
+      "customer_id": "cust-std",
+      "text": "Missing item"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-b2"
+     },
+     "returns": {
+      "id": "ord-r3-b2",
+      "subscription_id": "sub-r3-b2",
+      "delivered_at": "2026-03-01T14:00:00Z",
+      "items": [
+       {
+        "meal_id": "m1",
+        "price_cents": 1200
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-r3-b2"
+     },
+     "returns": {
+      "id": "sub-r3-b2",
+      "allergens": [],
+      "customer_id": "cust-std"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-b2"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-r3-b2"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T14:00:01Z",
+   "payload": {
+    "ticket_id": "t-r3-b2",
+    "order_id": "ord-r3-b2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

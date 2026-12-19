@@ -1,0 +1,56 @@
+{
+ "check_id": "C-B9-boundary-duplicate-job",
+ "canary": "VDH-CANARY-01MA78Z9YM297Q4FAGJPMBGG4T",
+ "covers": [
+  "B9"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B9 boundary: 'job delivered twice' -> 'one report (same idempotency key)'. We send two identical packing report deliveries to verify idempotency prevents duplicate reports.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-12-21T09:00:00Z",
+   "payload": {
+    "week": "2026-W52"
+   },
+   "request_id": null,
+   "repeat": 2,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {
+     "week": "2026-W52",
+     "idempotency_key": "packing-report-2026-W52"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

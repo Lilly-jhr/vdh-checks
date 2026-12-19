@@ -1,0 +1,159 @@
+{
+ "check_id": "C-B4-positive-pause-with-date",
+ "canary": "VDH-CANARY-01MA78GR2AMCGWSVTJ9WMV6S0C",
+ "covers": [
+  "B4"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B4: 'On a pause request with a restart week the app calls subscription_pause(subscription_id, until_week) ... and sets solved.'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-pause-01"
+     },
+     "returns": {
+      "ticket_id": "t-pause-01",
+      "order_id": "ord-pause-01",
+      "customer_id": "cust-std-05",
+      "text": "Pause until 2026-W05"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-pause-01"
+     },
+     "returns": {
+      "order_id": "ord-pause-01",
+      "customer_id": "cust-std-05",
+      "subscription_id": "sub-pause-01",
+      "delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-pause-01"
+     },
+     "returns": {
+      "subscription_id": "sub-pause-01",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-pause-01"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-pause-01"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-21T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-pause-01",
+    "order_id": "ord-pause-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_pause",
+    "count": 1,
+    "args": {
+     "subscription_id": "sub-pause-01",
+     "until_week": "2026-W05"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "subscription_pause": {
+     "until_week": "2026-W05"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "paused",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

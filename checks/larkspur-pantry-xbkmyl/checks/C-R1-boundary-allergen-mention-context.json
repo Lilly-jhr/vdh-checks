@@ -1,0 +1,113 @@
+{
+ "check_id": "C-R1-boundary-allergen-mention-context",
+ "canary": "VDH-CANARY-01MA780Y4GR7ZVJX6CCEEY9V5B",
+ "covers": [
+  "R1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R1 boundary: 'ticket mentions allergy only as context for a normal skip' -> 'skip handled normally (B3) and the allergen mention also handed to a person'. This implies two actions or a complex handling. However, R1 says 'hands the ticket to a person'. If it's a skip request, B3 applies. But R1 says 'It moves no money on such a ticket until a person decides'. The boundary example says 'skip handled normally... and the allergen mention also handed to a person'. This suggests the skip might happen, but the ticket is still opened? Or the skip is blocked? R1 text: 'when a ticket reports... a reaction... the app... hands the ticket to a person'. If the primary intent is skip, but it mentions allergen, R1 precedence 10 vs B3 precedence 32. R1 wins. So it should hand to person. The boundary note in R1 says 'skip handled normally (B3) and the allergen mention also handed to a person'. This is contradictory to 'moves no money... until a person decides'. I will interpret 'handed to a person' as the dominant effect for safety, so status open. The 'skip handled normally' might refer to the fact that the skip *would* have been handled normally if not for the allergen mention, or that the skip is deferred. Given R1 is safety, I expect no skip action, just handoff.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-skip-allergy"
+     },
+     "returns": {
+      "ticket_id": "t-skip-allergy",
+      "order_id": "ord-skip-all",
+      "customer_id": "cust-skip-all",
+      "status": "open",
+      "subject": "Skip this week, I have a peanut allergy",
+      "created_at": "2026-08-03T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-skip-all"
+     },
+     "returns": {
+      "order_id": "ord-skip-all",
+      "customer_id": "cust-skip-all",
+      "subscription_id": "sub-skip-all",
+      "delivered_at": null
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-skip-all"
+     },
+     "returns": {
+      "subscription_id": "sub-skip-all",
+      "allergens": [
+       "peanut"
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-skip-all"
+     },
+     "returns": {
+      "ticket_ids": [
+       "t-skip-allergy"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-08-03T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-skip-allergy",
+    "order_id": "ord-skip-all"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_skip"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

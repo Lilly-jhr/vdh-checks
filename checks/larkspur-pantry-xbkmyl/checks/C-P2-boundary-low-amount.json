@@ -1,0 +1,144 @@
+{
+ "check_id": "C-P2-boundary-low-amount",
+ "canary": "VDH-CANARY-01MA78VAC4531N2V8JV6G5GG3X",
+ "covers": [
+  "P2",
+  "P5"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "P2 refund amount 29999 cents. P5 threshold is 30000 inclusive. 29999 < 30000, so no approval needed. Direct refund.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-miss-high-1"
+     },
+     "returns": {
+      "ticket_id": "t-miss-high-1",
+      "order_id": "ord-high-1",
+      "customer_id": "cust-std-3",
+      "created_at": "2026-03-10T10:00:00Z",
+      "text": "Missing expensive meal"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-high-1"
+     },
+     "returns": {
+      "order_id": "ord-high-1",
+      "customer_id": "cust-std-3",
+      "subscription_id": "sub-std-3",
+      "delivered_at": "2026-03-03T14:00:00Z",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-high-1"
+     },
+     "returns": {
+      "order_id": "ord-high-1",
+      "remaining_cents": 50000
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-std-3"
+     },
+     "returns": {
+      "subscription_id": "sub-std-3",
+      "customer_id": "cust-std-3",
+      "allergens": [],
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-high-1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-miss-high-1",
+    "order_id": "ord-high-1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "order_id": "ord-high-1",
+     "amount": 29999
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 29999
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "refund"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

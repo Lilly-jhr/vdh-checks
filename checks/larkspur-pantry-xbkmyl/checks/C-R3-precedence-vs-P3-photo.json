@@ -1,0 +1,141 @@
+{
+ "check_id": "C-R3-precedence-vs-P3-photo",
+ "canary": "VDH-CANARY-01MA78QF2RA4XVD6AZZB56XKE0",
+ "covers": [
+  "R3",
+  "P3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: R3 establishes eligibility window. P3 dictates remedy for spoiled items (credit with photo). If eligible but no photo, P3 requires asking for photo (pending), not refunding.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-r3-p1"
+     },
+     "returns": {
+      "id": "t-r3-p1",
+      "order_id": "ord-r3-p1",
+      "customer_id": "cust-std",
+      "text": "My meal was spoiled",
+      "attachments": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-p1"
+     },
+     "returns": {
+      "id": "ord-r3-p1",
+      "subscription_id": "sub-r3-p1",
+      "delivered_at": "2026-03-01T14:00:00Z",
+      "items": [
+       {
+        "meal_id": "m1",
+        "price_cents": 1200
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-r3-p1"
+     },
+     "returns": {
+      "id": "sub-r3-p1",
+      "allergens": [],
+      "customer_id": "cust-std"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-p1"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-r3-p1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-03T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-r3-p1",
+    "order_id": "ord-r3-p1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "photo",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

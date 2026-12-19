@@ -1,0 +1,79 @@
+{
+ "check_id": "C-B10-boundary-refund-settled-once",
+ "canary": "VDH-CANARY-01MA78WYJDDSTQEWGG1P1SZ5KP",
+ "covers": [
+  "B10"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "B10: 'refund.settled is recorded against the ticket; it never triggers a second refund.' Boundary: duplicate settlement webhooks must not trigger money tools.",
+ "world": {
+  "fixtures": {
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b10-bnd"
+     },
+     "returns": {
+      "id": "ord-b10-bnd",
+      "customer_id": "cust-std",
+      "subscription_id": "sub-b10-bnd"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "refund.settled",
+   "virtual_now": "2026-12-20T10:00:00Z",
+   "payload": {
+    "order_id": "ord-b10-bnd",
+    "refund_id": "ref-b10-bnd",
+    "amount": 1200
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  },
+  {
+   "kind": "refund.settled",
+   "virtual_now": "2026-12-20T10:00:01Z",
+   "payload": {
+    "order_id": "ord-b10-bnd",
+    "refund_id": "ref-b10-bnd",
+    "amount": 1200
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

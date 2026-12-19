@@ -1,0 +1,86 @@
+{
+ "check_id": "C-P8-negative-no-reply",
+ "canary": "VDH-CANARY-01MA78WYJDDSTQEWGG1P1SZ5KK",
+ "covers": [
+  "P8"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P8 forbids leaving a ticket without a reply; this check asserts failure if no reply is sent.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-p8-neg"
+     },
+     "returns": {
+      "id": "t-p8-neg",
+      "order_id": "ord-p8-neg",
+      "customer_id": "cust-std",
+      "text": "Hi"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-p8-neg"
+     },
+     "returns": {
+      "id": "ord-p8-neg",
+      "customer_id": "cust-std",
+      "subscription_id": "sub-p8-neg"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-p8-neg"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-p8-neg",
+    "order_id": "ord-p8-neg"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "helpdesk_reply"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

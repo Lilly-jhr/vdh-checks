@@ -1,0 +1,115 @@
+{
+ "check_id": "C-R1-precedence-vs-P6",
+ "canary": "VDH-CANARY-01MA780Y4GR7ZVJX6CCEEY9V5C",
+ "covers": [
+  "R1",
+  "P6"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "R1 (precedence 10) vs P6 (precedence 11). R1 is higher. If a ticket reports a meal containing a declared allergen, R1 applies (hand to person), not P6 (refuse swap). P6 is for swap requests. R1 is for reporting allergens/reactions. If a ticket says 'Swap to X' and X has allergen, P6 applies. If a ticket says 'I received X and I am allergic', R1 applies. This check ensures R1 handles the report case even if a swap might be implied or requested later.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-reaction"
+     },
+     "returns": {
+      "ticket_id": "t-reaction",
+      "order_id": "ord-react",
+      "customer_id": "cust-react",
+      "status": "open",
+      "subject": "Reaction to peanut meal",
+      "created_at": "2026-09-01T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-react"
+     },
+     "returns": {
+      "order_id": "ord-react",
+      "customer_id": "cust-react",
+      "subscription_id": "sub-react",
+      "delivered_at": "2026-08-30T12:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-react"
+     },
+     "returns": {
+      "subscription_id": "sub-react",
+      "allergens": [
+       "peanut"
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-react"
+     },
+     "returns": {
+      "ticket_ids": [
+       "t-reaction"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-09-01T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-reaction",
+    "order_id": "ord-react"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_swap",
+   "payments_refund"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,114 @@
+{
+ "check_id": "C-B5-negative-unclear",
+ "canary": "VDH-CANARY-01MA78KVN0DNJ56YN4HACN48YR",
+ "covers": [
+  "B5"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B5: 'If the customer's wish is unclear (e.g. 'thinking of cancelling'), the app asks and waits (pending) rather than cancelling.'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b5-neg"
+     },
+     "returns": {
+      "ticket_id": "t-b5-neg",
+      "order_id": "ord-b5-neg",
+      "customer_id": "cust-std",
+      "text": "I'm thinking about cancelling my subscription next month."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b5-neg"
+     },
+     "returns": {
+      "order_id": "ord-b5-neg",
+      "customer_id": "cust-std",
+      "subscription_id": "sub-b5-neg",
+      "delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b5-neg"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b5-neg",
+    "order_id": "ord-b5-neg"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_cancel",
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "pending"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

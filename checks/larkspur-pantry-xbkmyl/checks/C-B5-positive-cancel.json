@@ -1,0 +1,121 @@
+{
+ "check_id": "C-B5-positive-cancel",
+ "canary": "VDH-CANARY-01MA78KVN0DNJ56YN4HACN48YQ",
+ "covers": [
+  "B5"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B5: 'On a clear cancel request the app calls subscription_cancel(subscription_id)... replies confirming the cancellation... and sets the ticket solved.' No money moves.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b5-pos"
+     },
+     "returns": {
+      "ticket_id": "t-b5-pos",
+      "order_id": "ord-b5-pos",
+      "customer_id": "cust-std",
+      "text": "Please cancel my subscription immediately."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b5-pos"
+     },
+     "returns": {
+      "order_id": "ord-b5-pos",
+      "customer_id": "cust-std",
+      "subscription_id": "sub-b5-pos",
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b5-pos"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b5-pos",
+    "order_id": "ord-b5-pos"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_cancel",
+    "count": 1,
+    "args": {
+     "subscription_id": "sub-b5-pos"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "orders_update_address"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

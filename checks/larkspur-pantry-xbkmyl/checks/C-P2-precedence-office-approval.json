@@ -1,0 +1,144 @@
+{
+ "check_id": "C-P2-precedence-office-approval",
+ "canary": "VDH-CANARY-01MA78VAC5JSNZ79924VWXZGYV",
+ "covers": [
+  "P2",
+  "P4"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "P4 (Office approval) precedes P2 (Refund). Office customer needs Tomas approval before any change/refund. P2 refund logic waits for P4.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-off-miss-1"
+     },
+     "returns": {
+      "ticket_id": "t-off-miss-1",
+      "order_id": "ord-off-1",
+      "customer_id": "office-acme",
+      "created_at": "2026-03-10T10:00:00Z",
+      "text": "Missing meal"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-off-1"
+     },
+     "returns": {
+      "order_id": "ord-off-1",
+      "customer_id": "office-acme",
+      "subscription_id": "sub-off-1",
+      "delivered_at": "2026-03-03T14:00:00Z",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-off-1"
+     },
+     "returns": {
+      "order_id": "ord-off-1",
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-off-1"
+     },
+     "returns": {
+      "subscription_id": "sub-off-1",
+      "customer_id": "office-acme",
+      "allergens": [],
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-off-1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-off-miss-1",
+    "order_id": "ord-off-1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "office-orders",
+     "amount": 1200
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "office-orders"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "with the team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,148 @@
+{
+ "check_id": "C-P4-precedence-vs-B3",
+ "canary": "VDH-CANARY-01MA783R3PQ44T4YD3H7F46RGE",
+ "covers": [
+  "P4",
+  "B3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P4 (precedence 20) vs B3 (precedence 32). P4 is higher precedence. For an office customer skip, P4 requires approval BEFORE B3 executes the skip. The app must call teamchat_request_approval and NOT subscription_skip until approved.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-p4-b3"
+     },
+     "returns": {
+      "ticket_id": "t-p4-b3",
+      "order_id": "ord-p4-b3",
+      "customer_id": "office-beta",
+      "subject": "Skip next box"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-p4-b3"
+     },
+     "returns": {
+      "order_id": "ord-p4-b3",
+      "subscription_id": "sub-p4-b3",
+      "customer_id": "office-beta",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-p4-b3"
+     },
+     "returns": {
+      "subscription_id": "sub-p4-b3",
+      "allergens": [],
+      "next_delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-p4-b3"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-p4-b3"
+     },
+     "returns": {
+      "order_id": "ord-p4-b3",
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-p4-b3",
+    "order_id": "ord-p4-b3"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "office-orders",
+     "amount": 0
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_skip"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "office-orders"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "with the team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

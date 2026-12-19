@@ -1,0 +1,96 @@
+{
+ "check_id": "C-B2-negative",
+ "canary": "VDH-CANARY-01MA77XDYMES7JBENN1FDW5HZH",
+ "covers": [
+  "B2"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B2: 'If the order or subscription is unknown... the app moves no money and changes nothing: it replies that a teammate will follow up and hands the ticket to a person (helpdesk_set_status open).'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b2-neg"
+     },
+     "returns": {
+      "id": "t-b2-neg",
+      "order_id": "ord-missing",
+      "customer_id": "cust-5",
+      "text": "Help"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-missing"
+     },
+     "returns": {
+      "error": "order_unknown"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b2-neg",
+    "order_id": "ord-missing"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "subscription_skip",
+   "orders_update_address"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

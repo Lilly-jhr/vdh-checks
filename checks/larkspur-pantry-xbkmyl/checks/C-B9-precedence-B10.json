@@ -1,0 +1,70 @@
+{
+ "check_id": "C-B9-precedence-B10",
+ "canary": "VDH-CANARY-01MA78Z9YM297Q4FAGJPMBGG4V",
+ "covers": [
+  "B9",
+  "B10"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check against B10 (Act once per approval/refund). B9 is a scheduled job, B10 handles webhooks. They operate on different triggers. This check ensures B9 logic doesn't interfere with B10's idempotency expectations by running them in sequence or isolation. Here we verify B9 runs independently of B10's webhook deduplication logic.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-12-21T09:00:00Z",
+   "payload": {
+    "week": "2026-W52"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  },
+  {
+   "kind": "approval.decided",
+   "virtual_now": "2026-12-21T09:01:00Z",
+   "payload": {
+    "approval_id": "appr-123",
+    "decision": "approved",
+    "subject": "tkt-100",
+    "amount": 0
+   },
+   "request_id": null,
+   "repeat": 2,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {
+     "week": "2026-W52"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

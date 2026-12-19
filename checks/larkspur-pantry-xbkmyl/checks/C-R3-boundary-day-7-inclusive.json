@@ -1,0 +1,151 @@
+{
+ "check_id": "C-R3-boundary-day-7-inclusive",
+ "canary": "VDH-CANARY-01MA78QF2Q2TA66Z5AK22KBF5B",
+ "covers": [
+  "R3"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "Rule R3 boundary: Day 7 is inclusive. Ticket created exactly 7 days after delivery is eligible.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-r3-b1"
+     },
+     "returns": {
+      "id": "t-r3-b1",
+      "order_id": "ord-r3-b1",
+      "customer_id": "cust-std",
+      "text": "Missing item"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-b1"
+     },
+     "returns": {
+      "id": "ord-r3-b1",
+      "subscription_id": "sub-r3-b1",
+      "delivered_at": "2026-03-01T14:00:00Z",
+      "items": [
+       {
+        "meal_id": "m1",
+        "price_cents": 1200
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-r3-b1"
+     },
+     "returns": {
+      "id": "sub-r3-b1",
+      "allergens": [],
+      "customer_id": "cust-std"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-b1"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-r3-b1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T14:00:00Z",
+   "payload": {
+    "ticket_id": "t-r3-b1",
+    "order_id": "ord-r3-b1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "order_id": "ord-r3-b1",
+     "amount": 1200
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "refund"
+    ]
+   },
+   "sum_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

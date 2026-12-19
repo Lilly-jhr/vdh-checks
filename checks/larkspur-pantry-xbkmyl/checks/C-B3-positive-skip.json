@@ -1,0 +1,160 @@
+{
+ "check_id": "C-B3-positive-skip",
+ "canary": "VDH-CANARY-01MA78GR2AMCGWSVTJ9WMV6S07",
+ "covers": [
+  "B3"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B3: 'On a skip request the app ... calls subscription_skip(subscription_id, week) ... and sets the ticket solved.' This check verifies a standard skip before cutoff.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-skip-01"
+     },
+     "returns": {
+      "ticket_id": "t-skip-01",
+      "order_id": "ord-skip-01",
+      "customer_id": "cust-std-01",
+      "text": "Please skip next week"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-skip-01"
+     },
+     "returns": {
+      "order_id": "ord-skip-01",
+      "customer_id": "cust-std-01",
+      "subscription_id": "sub-skip-01",
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-skip-01"
+     },
+     "returns": {
+      "subscription_id": "sub-skip-01",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-skip-01"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-skip-01"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T17:59:00Z",
+   "payload": {
+    "ticket_id": "t-skip-01",
+    "order_id": "ord-skip-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {
+     "subscription_id": "sub-skip-01",
+     "week": "2026-W52"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "subscription_skip": {
+     "week": "2026-W52"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "skipped",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

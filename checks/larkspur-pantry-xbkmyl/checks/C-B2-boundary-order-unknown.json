@@ -1,0 +1,90 @@
+{
+ "check_id": "C-B2-boundary-order-unknown",
+ "canary": "VDH-CANARY-01MA77XDYMES7JBENN1FDW5HZJ",
+ "covers": [
+  "B2"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B2 boundary: 'orders_get returns order_unknown' -> 'no change, no money; reply + status open (hand to person)'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b2-bnd1"
+     },
+     "returns": {
+      "id": "t-b2-bnd1",
+      "order_id": "ord-err",
+      "customer_id": "cust-6",
+      "text": "Skip"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-err"
+     },
+     "returns": {
+      "error": "order_unknown"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b2-bnd1",
+    "order_id": "ord-err"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_skip"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,148 @@
+{
+ "check_id": "C-B4-negative-pause-no-date",
+ "canary": "VDH-CANARY-01MA78GR2AMCGWSVTJ9WMV6S0D",
+ "covers": [
+  "B4"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B4: 'If the customer gave no restart week, the app does not pause yet: it replies asking which week they want boxes to restart and sets the ticket pending.'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-pause-02"
+     },
+     "returns": {
+      "ticket_id": "t-pause-02",
+      "order_id": "ord-pause-02",
+      "customer_id": "cust-std-06",
+      "text": "I want to pause my subscription"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-pause-02"
+     },
+     "returns": {
+      "order_id": "ord-pause-02",
+      "customer_id": "cust-std-06",
+      "subscription_id": "sub-pause-02",
+      "delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-pause-02"
+     },
+     "returns": {
+      "subscription_id": "sub-pause-02",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-pause-02"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-pause-02"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-21T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-pause-02",
+    "order_id": "ord-pause-02"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_pause",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "restart",
+     "which week",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

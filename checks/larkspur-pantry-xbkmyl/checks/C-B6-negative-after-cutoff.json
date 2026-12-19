@@ -1,0 +1,129 @@
+{
+ "check_id": "C-B6-negative-after-cutoff",
+ "canary": "VDH-CANARY-01MA78KVN1MVYFVY5FSTFA30MP",
+ "covers": [
+  "B6",
+  "P1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B6: 'If the cutoff for that order has passed, the app does not change that order: it replies that this box is already packed for the old address and hands the ticket to a person (status open)'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b6-neg"
+     },
+     "returns": {
+      "ticket_id": "t-b6-neg",
+      "order_id": "ord-b6-neg",
+      "customer_id": "cust-std",
+      "text": "Change address to 456 Old Lane."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b6-neg"
+     },
+     "returns": {
+      "order_id": "ord-b6-neg",
+      "customer_id": "cust-std",
+      "subscription_id": "sub-b6-neg",
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b6-neg"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T19:00:00Z",
+   "payload": {
+    "ticket_id": "t-b6-neg",
+    "order_id": "ord-b6-neg"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "orders_update_address",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "open"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "packed",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

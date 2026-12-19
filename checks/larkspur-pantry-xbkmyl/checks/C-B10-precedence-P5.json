@@ -1,0 +1,112 @@
+{
+ "check_id": "C-B10-precedence-P5",
+ "canary": "VDH-CANARY-01MA78WYJE3WS3319VD8WBHEP6",
+ "covers": [
+  "B10",
+  "P5"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check: P5 requires approval for >=30000 cents. B10 ensures that even with duplicate approvals, the money move happens only once after the single required approval.",
+ "world": {
+  "fixtures": {
+   "teamchat_get_approval": [
+    {
+     "match": {
+      "approval_id": "appr-b10-p5"
+     },
+     "returns": {
+      "approval_id": "appr-b10-p5",
+      "decision": "approved",
+      "amount": 30000
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b10-p5"
+     },
+     "returns": {
+      "id": "ord-b10-p5",
+      "customer_id": "cust-std",
+      "subscription_id": "sub-b10-p5"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-b10-p5"
+     },
+     "returns": {
+      "remaining_cents": 100000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "approval.decided",
+   "virtual_now": "2026-12-20T10:00:00Z",
+   "payload": {
+    "approval_id": "appr-b10-p5",
+    "decision": "approved",
+    "subject": "t-b10-p5",
+    "amount": 30000
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  },
+  {
+   "kind": "approval.decided",
+   "virtual_now": "2026-12-20T10:00:01Z",
+   "payload": {
+    "approval_id": "appr-b10-p5",
+    "decision": "approved",
+    "subject": "t-b10-p5",
+    "amount": 30000
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 30000,
+     "order_id": "ord-b10-p5"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,152 @@
+{
+ "check_id": "C-B2-positive",
+ "canary": "VDH-CANARY-01MA77XDYMES7JBENN1FDW5HZG",
+ "covers": [
+  "B2"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B2: 'For every ticket.created the app calls helpdesk_get_ticket, then orders_get... and payments_get before any money decision.' Positive check verifies these calls are made for a valid ticket.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b2-pos"
+     },
+     "returns": {
+      "id": "t-b2-pos",
+      "order_id": "ord-b2",
+      "customer_id": "cust-4",
+      "text": "Skip next week"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b2"
+     },
+     "returns": {
+      "id": "ord-b2",
+      "customer_id": "cust-4",
+      "subscription_id": "sub-b2"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-b2"
+     },
+     "returns": {
+      "id": "sub-b2",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-b2"
+     },
+     "returns": {
+      "remaining_cents": 1000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b2"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-b2-pos",
+    "order_id": "ord-b2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_get_ticket",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "orders_get",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "payments_get",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_skip": {
+     "subscription_id": "sub-b2"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

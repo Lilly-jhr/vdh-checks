@@ -1,0 +1,159 @@
+{
+ "check_id": "C-B7-positive-swap",
+ "canary": "VDH-CANARY-01MA78QF2P0065T2KK79XKTH00",
+ "covers": [
+  "B7"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule B7: On a meal swap, after P6/P4/P1 checks, the app calls subscription_swap and sets solved.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-b7-pos"
+     },
+     "returns": {
+      "id": "t-b7-pos",
+      "order_id": "ord-b7-pos",
+      "customer_id": "cust-std",
+      "text": "Swap my Tuesday meal to Veggie Lasagna"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-b7-pos"
+     },
+     "returns": {
+      "id": "ord-b7-pos",
+      "subscription_id": "sub-b7-pos",
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-b7-pos"
+     },
+     "returns": {
+      "id": "sub-b7-pos",
+      "allergens": [],
+      "customer_id": "cust-std"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-b7-pos"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-b7-pos"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T17:00:00Z",
+   "payload": {
+    "ticket_id": "t-b7-pos",
+    "order_id": "ord-b7-pos"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "subscription_id": "sub-b7-pos",
+     "meal": "Veggie Lasagna"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "subscription_swap": {
+     "meal": "Veggie Lasagna"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

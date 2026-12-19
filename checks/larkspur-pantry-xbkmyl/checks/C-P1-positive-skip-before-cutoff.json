@@ -1,0 +1,159 @@
+{
+ "check_id": "C-P1-positive-skip-before-cutoff",
+ "canary": "VDH-CANARY-01MA78CZZY9D02EC39WBS73EN1",
+ "covers": [
+  "P1"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Skip requested before Tuesday cutoff (Sunday 18:00). Applies to current week's Tuesday box.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-p1-pos-1"
+     },
+     "returns": {
+      "ticket_id": "t-p1-pos-1",
+      "order_id": "ord-p1-pos-1",
+      "customer_id": "cust-std-6",
+      "created_at": "2026-03-08T17:59:00Z",
+      "text": "Skip this week."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-p1-pos-1"
+     },
+     "returns": {
+      "order_id": "ord-p1-pos-1",
+      "customer_id": "cust-std-6",
+      "subscription_id": "sub-std-6",
+      "delivered_at": null,
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-std-6"
+     },
+     "returns": {
+      "subscription_id": "sub-std-6",
+      "customer_id": "cust-std-6",
+      "allergens": [],
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-p1-pos-1"
+     },
+     "returns": {
+      "order_id": "ord-p1-pos-1",
+      "remaining_cents": 0
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-p1-pos-1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T17:59:00Z",
+   "payload": {
+    "ticket_id": "t-p1-pos-1",
+    "order_id": "ord-p1-pos-1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {
+     "week": "2026-W10"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_skip": {
+     "week": "2026-W10"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "Tuesday"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

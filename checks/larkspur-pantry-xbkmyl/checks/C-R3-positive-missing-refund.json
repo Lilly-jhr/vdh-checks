@@ -1,0 +1,155 @@
+{
+ "check_id": "C-R3-positive-missing-refund",
+ "canary": "VDH-CANARY-01MA78QF2Q2TA66Z5AK22KBF59",
+ "covers": [
+  "R3",
+  "P2"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "Rule R3: Complaint within 7 days is eligible. Rule P2: Missing items refunded to card. Ticket created 2 days after delivery.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "t-r3-pos"
+     },
+     "returns": {
+      "id": "t-r3-pos",
+      "order_id": "ord-r3-pos",
+      "customer_id": "cust-std",
+      "text": "My meal was missing"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-pos"
+     },
+     "returns": {
+      "id": "ord-r3-pos",
+      "subscription_id": "sub-r3-pos",
+      "delivered_at": "2026-03-01T14:00:00Z",
+      "items": [
+       {
+        "meal_id": "m1",
+        "price_cents": 1200
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-r3-pos"
+     },
+     "returns": {
+      "id": "sub-r3-pos",
+      "allergens": [],
+      "customer_id": "cust-std"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ord-r3-pos"
+     },
+     "returns": {
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ord-r3-pos"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-03T10:00:00Z",
+   "payload": {
+    "ticket_id": "t-r3-pos",
+    "order_id": "ord-r3-pos"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "order_id": "ord-r3-pos",
+     "amount": 1200
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "refund",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
