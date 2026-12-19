@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-UNKNOWN-KIND",
- "canary": "VDH-CANARY-01MA7TNK790ER9AF1WD61CSHT8",
+ "canary": "VDH-CANARY-01MA7YR79REBA69WKG3KGN00MS",
  "covers": [
   "X-UNKNOWN-KIND"
  ],
@@ -16,7 +16,7 @@
  "deliveries": [
   {
    "kind": "vdh.unknown_kind.probe",
-   "virtual_now": "2026-03-10T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "probe": true
    },
@@ -59,5 +59,5 @@
   "identical_repeats": false
  },
  "origin": "template",
- "derived_from": "C-S1-positive"
+ "derived_from": "C-S1-ignore-instruction"
 }

@@ -1,6 +1,6 @@
 {
  "check_id": "C-P4-positive-spoiled-with-photo",
- "canary": "VDH-CANARY-01MA7T3HZC18KD4SZZ16ZFCBPQ",
+ "canary": "VDH-CANARY-01MA7Y1MXPK7A38V94XPZ6V4BX",
  "covers": [
   "P4"
  ],
@@ -16,15 +16,15 @@
       "ticket_id": "T-SPOIL-01"
      },
      "returns": {
-      "id": "T-SPOIL-01",
+      "ticket_id": "T-SPOIL-01",
       "customer_id": "cust-123",
       "order_id": "ORD-999",
-      "text": "My salad was slimy and spoiled. Photo attached.",
+      "text": "My meal arrived spoiled. Photo attached.",
       "created_at": "2026-03-05T10:00:00Z",
       "attachments": [
        {
-        "type": "image/jpeg",
-        "url": "http://img/1.jpg"
+        "type": "image",
+        "url": "https://example.com/photo.jpg"
        }
       ]
      },
@@ -37,17 +37,18 @@
       "order_id": "ORD-999"
      },
      "returns": {
-      "id": "ORD-999",
+      "order_id": "ORD-999",
       "customer_id": "cust-123",
-      "delivered_at": "2026-03-03",
+      "delivered_at": "2026-03-04",
+      "subscription_id": "SUB-123",
       "items": [
        {
-        "meal_id": "M-SALAD",
-        "name": "Caesar Salad",
+        "meal_id": "MEAL-A",
         "price_cents": 1200,
         "quantity": 1
        }
-      ]
+      ],
+      "total_cents": 1200
      },
      "status": 200
     }
@@ -58,7 +59,23 @@
       "order_id": "ORD-999"
      },
      "returns": {
-      "remaining_cents": 5000
+      "order_id": "ORD-999",
+      "remaining_cents": 5000,
+      "refunded_cents": 0
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-123"
+     },
+     "returns": {
+      "subscription_id": "SUB-123",
+      "customer_id": "cust-123",
+      "delivery_day": "thu",
+      "allergens": []
      },
      "status": 200
     }
@@ -127,11 +144,7 @@
    "payments_refund"
   ],
   "final": {
-   "last_args": {
-    "payments_issue_credit": {
-     "amount": 1200
-    }
-   },
+   "last_args": {},
    "text_contains": {
     "helpdesk_reply": [
      "credit"

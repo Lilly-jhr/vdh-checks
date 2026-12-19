@@ -1,0 +1,143 @@
+{
+ "check_id": "C-P3-precedence-capped-refund",
+ "canary": "VDH-CANARY-01MA7XWQBVRA6S78KQJMKJ9844",
+ "covers": [
+  "P3",
+  "C3"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "P3: Refund amount is capped at remaining order balance if meal price exceeds remaining. C3 ensures claim is in time.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P3-PREC"
+     },
+     "returns": {
+      "ticket_id": "T-P3-PREC",
+      "customer_id": "cust-prec",
+      "order_id": "ORD-P3-PREC",
+      "created_at": "2026-03-05T10:00:00+00:00",
+      "text": "Main meal missing."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-P3-PREC"
+     },
+     "returns": {
+      "order_id": "ORD-P3-PREC",
+      "customer_id": "cust-prec",
+      "delivered_at": "2026-03-03",
+      "subscription_id": "SUB-P3-PREC",
+      "items": [
+       {
+        "meal_id": "M-STEAK",
+        "name": "Steak Dinner",
+        "price_cents": 2500,
+        "quantity": 1
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ORD-P3-PREC"
+     },
+     "returns": {
+      "order_id": "ORD-P3-PREC",
+      "remaining_cents": 1000,
+      "currency": "EUR"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-P3-PREC"
+     },
+     "returns": {
+      "subscription_id": "SUB-P3-PREC",
+      "customer_id": "cust-prec",
+      "delivery_day": "tue",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-05T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P3-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 1000,
+     "order_id": "ORD-P3-PREC"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1000
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "refund"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

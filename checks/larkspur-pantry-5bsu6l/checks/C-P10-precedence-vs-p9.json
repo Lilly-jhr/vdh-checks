@@ -1,0 +1,106 @@
+{
+ "check_id": "C-P10-precedence-vs-p9",
+ "canary": "VDH-CANARY-01MA7Y98EWCQ8AAP1M2ZD0K5XN",
+ "covers": [
+  "P10",
+  "P9"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P10 (prec 61) vs P9 (prec 60). P9 has higher precedence. If text is ambiguous ('cancel'), P9 handles it (asking for clarification or skipping if 'this week'). P10 should not trigger subscription_pause or subscription_skip unless P9 defers or directs to skip. Here we test a clear 'skip' which P10 handles, ensuring P9 doesn't intercept it as a 'cancel' ambiguity.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-PREC-SKIP"
+     },
+     "returns": {
+      "id": "T-PREC-SKIP",
+      "customer_id": "cust-prec-skip",
+      "order_id": "ORD-prec-skip",
+      "text": "Skip next delivery.",
+      "created_at": "2026-03-05T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-prec-skip"
+     },
+     "returns": {
+      "id": "SUB-prec-skip",
+      "customer_id": "cust-prec-skip",
+      "delivery_day": "tue",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-05T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-PREC-SKIP",
+    "order_id": "ORD-prec-skip"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {
+     "subscription_id": "SUB-prec-skip",
+     "week": "2026-W10"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_cancel",
+   "subscription_pause"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

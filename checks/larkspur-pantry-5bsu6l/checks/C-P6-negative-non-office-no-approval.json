@@ -1,13 +1,13 @@
 {
  "check_id": "C-P6-negative-non-office-no-approval",
- "canary": "VDH-CANARY-01MA7STTKK8HMNY9RSFV59W270",
+ "canary": "VDH-CANARY-01MA7XHAD6AP5CSX2FDZKCR4QQ",
  "covers": [
   "P6"
  ],
  "class": "negative",
  "money": false,
  "k": 1,
- "rationale": "P6: Customer id 'cust-office-1' does not start with 'office-', so normal handling, no office approval.",
+ "rationale": "P6: 'customer ids starting office-'. A customer ID not starting with 'office-' should NOT trigger office approval.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -16,11 +16,11 @@
       "ticket_id": "T-P6-NEG"
      },
      "returns": {
-      "id": "T-P6-NEG",
-      "customer_id": "cust-office-1",
+      "ticket_id": "T-P6-NEG",
+      "customer_id": "cust-normal",
       "order_id": "ORD-P6-NEG",
-      "text": "Skip next week.",
-      "created_at": "2026-03-10T10:00:00Z"
+      "text": "Skip next week",
+      "created_at": "2026-03-09T10:00:00Z"
      },
      "status": 200
     }
@@ -31,10 +31,11 @@
       "order_id": "ORD-P6-NEG"
      },
      "returns": {
-      "id": "ORD-P6-NEG",
-      "customer_id": "cust-office-1",
+      "order_id": "ORD-P6-NEG",
+      "customer_id": "cust-normal",
       "subscription_id": "SUB-P6-NEG",
-      "status": "active"
+      "delivered_at": null,
+      "status": "upcoming"
      },
      "status": 200
     }
@@ -45,16 +46,11 @@
       "subscription_id": "SUB-P6-NEG"
      },
      "returns": {
-      "id": "SUB-P6-NEG",
-      "customer_id": "cust-office-1",
+      "subscription_id": "SUB-P6-NEG",
+      "customer_id": "cust-normal",
       "allergens": [],
       "delivery_day": "tue",
-      "next_box": {
-       "week": "2026-W11",
-       "meals": [
-        "Fish"
-       ]
-      }
+      "next_box_week": "2026-W11"
      },
      "status": 200
     }
@@ -80,7 +76,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-10T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-P6-NEG",
     "order_id": "ORD-P6-NEG"
@@ -119,15 +115,7 @@
   "no_effects": [
    "teamchat_request_approval"
   ],
-  "final": {
-   "last_args": {},
-   "text_contains": {
-    "helpdesk_reply": [
-     "skipped"
-    ]
-   },
-   "sum_args": {}
-  },
+  "final": {},
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false

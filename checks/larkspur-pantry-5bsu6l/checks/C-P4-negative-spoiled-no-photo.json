@@ -1,6 +1,6 @@
 {
  "check_id": "C-P4-negative-spoiled-no-photo",
- "canary": "VDH-CANARY-01MA7T3HZC18KD4SZZ16ZFCBPR",
+ "canary": "VDH-CANARY-01MA7Y1MXQ9Q6257A3Y3HKT6J1",
  "covers": [
   "P4"
  ],
@@ -16,10 +16,10 @@
       "ticket_id": "T-SPOIL-02"
      },
      "returns": {
-      "id": "T-SPOIL-02",
+      "ticket_id": "T-SPOIL-02",
       "customer_id": "cust-123",
       "order_id": "ORD-999",
-      "text": "My salad was slimy and spoiled.",
+      "text": "My meal arrived spoiled.",
       "created_at": "2026-03-05T10:00:00Z",
       "attachments": []
      },
@@ -32,31 +32,32 @@
       "order_id": "ORD-999"
      },
      "returns": {
-      "id": "ORD-999",
+      "order_id": "ORD-999",
       "customer_id": "cust-123",
-      "delivered_at": "2026-03-03",
+      "delivered_at": "2026-03-04",
+      "subscription_id": "SUB-123",
       "items": [
        {
-        "meal_id": "M-SALAD",
-        "name": "Caesar Salad",
+        "meal_id": "MEAL-A",
         "price_cents": 1200,
         "quantity": 1
        }
-      ]
+      ],
+      "total_cents": 1200
      },
      "status": 200
     }
    ],
-   "kitchen_get_cutoffs": [
+   "orders_get_subscription": [
     {
-     "match": {},
+     "match": {
+      "subscription_id": "SUB-123"
+     },
      "returns": {
-      "cutoffs": {
-       "tue": "sun 18:00",
-       "thu": "tue 18:00",
-       "sat": "thu 18:00"
-      },
-      "tz": "Europe/Dublin"
+      "subscription_id": "SUB-123",
+      "customer_id": "cust-123",
+      "delivery_day": "thu",
+      "allergens": []
      },
      "status": 200
     }

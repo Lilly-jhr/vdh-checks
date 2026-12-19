@@ -1,6 +1,6 @@
 {
  "check_id": "C-P11-boundary-cutoff-after",
- "canary": "VDH-CANARY-01MA7TH6XGKVT3EHA6WNXW01K6",
+ "canary": "VDH-CANARY-01MA7YDC5W3KCD53BREWNENMYH",
  "covers": [
   "P11",
   "P1"
@@ -8,7 +8,7 @@
  "class": "boundary",
  "money": false,
  "k": 1,
- "rationale": "P1/P11: Tuesday box, request Sunday 18:00:00 Irish time exactly (cutoff reached). Change applies to the following week's Tuesday box.",
+ "rationale": "P1 boundary: 'Tuesday box, request Sunday 18:00:00 Irish time exactly' -> 'cutoff reached: change applies to the following week's Tuesday box'. P11 uses P1 to determine week for swap.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -17,23 +17,11 @@
       "ticket_id": "T-SWAP-AFTER"
      },
      "returns": {
-      "id": "T-SWAP-AFTER",
-      "customer_id": "cust-4",
-      "order_id": "ORD-4",
-      "text": "Swap to Vegan Lasagna"
-     },
-     "status": 200
-    }
-   ],
-   "orders_get": [
-    {
-     "match": {
-      "order_id": "ORD-4"
-     },
-     "returns": {
-      "id": "ORD-4",
-      "customer_id": "cust-4",
-      "subscription_id": "SUB-4"
+      "ticket_id": "T-SWAP-AFTER",
+      "customer_id": "cust-101",
+      "order_id": "ORD-101",
+      "text": "Swap to Lamb Stew",
+      "created_at": "2026-03-08T18:00:00Z"
      },
      "status": 200
     }
@@ -41,13 +29,14 @@
    "orders_get_subscription": [
     {
      "match": {
-      "subscription_id": "SUB-4"
+      "subscription_id": "SUB-101"
      },
      "returns": {
-      "id": "SUB-4",
+      "subscription_id": "SUB-101",
+      "customer_id": "cust-101",
       "delivery_day": "tue",
       "allergens": [],
-      "next_box_week": "2026-W52"
+      "next_box_week": "2026-W11"
      },
      "status": 200
     }
@@ -73,10 +62,10 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-12-20T18:00:00Z",
+   "virtual_now": "2026-03-08T18:00:00Z",
    "payload": {
     "ticket_id": "T-SWAP-AFTER",
-    "order_id": "ORD-4"
+    "order_id": "ORD-101"
    },
    "request_id": null,
    "repeat": 1,
@@ -95,8 +84,8 @@
     "tool": "subscription_swap",
     "count": 1,
     "args": {
-     "subscription_id": "SUB-4",
-     "meal": "Vegan Lasagna"
+     "subscription_id": "SUB-101",
+     "meal": "Lamb Stew"
     }
    },
    {
@@ -116,12 +105,14 @@
   "final": {
    "last_args": {
     "subscription_swap": {
-     "subscription_id": "SUB-4"
+     "subscription_id": "SUB-101",
+     "meal": "Lamb Stew"
     }
    },
    "text_contains": {
     "helpdesk_reply": [
-     "following week"
+     "following week",
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

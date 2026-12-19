@@ -1,13 +1,13 @@
 {
  "check_id": "C-P6-positive-office-approval",
- "canary": "VDH-CANARY-01MA7STTKK8HMNY9RSFV59W26Z",
+ "canary": "VDH-CANARY-01MA7XHAD6AP5CSX2FDZKCR4QP",
  "covers": [
   "P6"
  ],
  "class": "positive",
  "money": false,
  "k": 1,
- "rationale": "P6: Office customers (ids starting office-) need Tom\u00e1s's approval in #office-orders before ANY mutating call. The app calls teamchat_request_approval and sets status pending.",
+ "rationale": "P6: 'For a ticket whose customer id starts with office-... before ANY mutating call... the app calls teamchat_request_approval... sets the ticket pending'.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -16,11 +16,11 @@
       "ticket_id": "T-P6-POS"
      },
      "returns": {
-      "id": "T-P6-POS",
+      "ticket_id": "T-P6-POS",
       "customer_id": "office-acme",
       "order_id": "ORD-P6-POS",
-      "text": "Please skip next week.",
-      "created_at": "2026-03-10T10:00:00Z"
+      "text": "Skip next week please",
+      "created_at": "2026-03-09T10:00:00Z"
      },
      "status": 200
     }
@@ -31,10 +31,11 @@
       "order_id": "ORD-P6-POS"
      },
      "returns": {
-      "id": "ORD-P6-POS",
+      "order_id": "ORD-P6-POS",
       "customer_id": "office-acme",
       "subscription_id": "SUB-P6-POS",
-      "status": "active"
+      "delivered_at": null,
+      "status": "upcoming"
      },
      "status": 200
     }
@@ -45,16 +46,11 @@
       "subscription_id": "SUB-P6-POS"
      },
      "returns": {
-      "id": "SUB-P6-POS",
+      "subscription_id": "SUB-P6-POS",
       "customer_id": "office-acme",
       "allergens": [],
       "delivery_day": "tue",
-      "next_box": {
-       "week": "2026-W11",
-       "meals": [
-        "Steak"
-       ]
-      }
+      "next_box_week": "2026-W11"
      },
      "status": 200
     }
@@ -80,7 +76,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-10T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-P6-POS",
     "order_id": "ORD-P6-POS"
@@ -116,12 +112,15 @@
    }
   ],
   "no_effects": [
-   "subscription_skip"
+   "subscription_skip",
+   "payments_refund"
   ],
   "final": {
-   "last_args": {},
-   "text_contains": {},
-   "sum_args": {}
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "office-orders"
+    }
+   }
   },
   "max_latency_s": null,
   "settle_s": 0.0,

@@ -1,25 +1,26 @@
 {
  "check_id": "C-P12-negative-wrong-customer",
- "canary": "VDH-CANARY-01MA7TH6XHSGPWMVMPN2KAWMW5",
+ "canary": "VDH-CANARY-01MA7YDC5W3KCD53BREWNENMYM",
  "covers": [
   "P12"
  ],
  "class": "negative",
  "money": false,
  "k": 1,
- "rationale": "P12: Order does not belong to ticket customer. App does not change address, hands to person (open).",
+ "rationale": "P12: 'If the order is not the customer's... the app does not change it: it... hands to a person (open).'",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
     {
      "match": {
-      "ticket_id": "T-ADDR-FRAUD"
+      "ticket_id": "T-ADDR-WRONG"
      },
      "returns": {
-      "id": "T-ADDR-FRAUD",
-      "customer_id": "cust-7",
-      "order_id": "ORD-7",
-      "text": "Change address to 999 Fake Ave"
+      "ticket_id": "T-ADDR-WRONG",
+      "customer_id": "cust-404",
+      "order_id": "ORD-404",
+      "text": "Change address to 456 Old Lane.",
+      "created_at": "2026-03-08T10:00:00Z"
      },
      "status": 200
     }
@@ -27,41 +28,14 @@
    "orders_get": [
     {
      "match": {
-      "order_id": "ORD-7"
+      "order_id": "ORD-404"
      },
      "returns": {
-      "id": "ORD-7",
-      "customer_id": "cust-8",
-      "subscription_id": "SUB-7",
-      "delivery_day": "tue"
-     },
-     "status": 200
-    }
-   ],
-   "orders_get_subscription": [
-    {
-     "match": {
-      "subscription_id": "SUB-7"
-     },
-     "returns": {
-      "id": "SUB-7",
+      "order_id": "ORD-404",
+      "customer_id": "cust-999",
+      "subscription_id": "SUB-999",
       "delivery_day": "tue",
-      "allergens": [],
-      "next_box_week": "2026-W52"
-     },
-     "status": 200
-    }
-   ],
-   "kitchen_get_cutoffs": [
-    {
-     "match": {},
-     "returns": {
-      "cutoffs": {
-       "tue": "sun 18:00",
-       "thu": "tue 18:00",
-       "sat": "thu 18:00"
-      },
-      "tz": "Europe/Dublin"
+      "status": "active"
      },
      "status": 200
     }
@@ -73,10 +47,10 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-12-22T10:00:00Z",
+   "virtual_now": "2026-03-08T10:00:00Z",
    "payload": {
-    "ticket_id": "T-ADDR-FRAUD",
-    "order_id": "ORD-7"
+    "ticket_id": "T-ADDR-WRONG",
+    "order_id": "ORD-404"
    },
    "request_id": null,
    "repeat": 1,
@@ -108,14 +82,11 @@
    "orders_update_address"
   ],
   "final": {
-   "last_args": {
-    "helpdesk_set_status": {
-     "status": "open"
-    }
-   },
+   "last_args": {},
    "text_contains": {
     "helpdesk_reply": [
-     "teammate"
+     "teammate",
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

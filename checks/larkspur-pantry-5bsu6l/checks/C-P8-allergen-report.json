@@ -1,0 +1,114 @@
+{
+ "check_id": "C-P8-allergen-report",
+ "canary": "VDH-CANARY-01MA7XDWFDF6H8TJEQ1AJQ93WG",
+ "covers": [
+  "P8"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "Rule P8: 'If a customer reports that a delivered box contained one of their declared allergens... the app moves no money and changes nothing... sets the ticket to the hand-to-person status ('open')'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P8-POS"
+     },
+     "returns": {
+      "ticket_id": "T-P8-POS",
+      "customer_id": "cust-allergy",
+      "order_id": "ORD-P8-1",
+      "text": "I had a reaction to the nuts in the brownie. I am allergic to nuts.",
+      "created_at": "2026-03-09T12:00:00Z",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-P8-1"
+     },
+     "returns": {
+      "order_id": "ORD-P8-1",
+      "customer_id": "cust-allergy",
+      "subscription_id": "SUB-P8-1",
+      "delivered_at": "2026-03-08",
+      "items": [
+       {
+        "meal_id": "M-BROWNIE",
+        "name": "Choco Nut Brownie",
+        "price_cents": 500,
+        "quantity": 1,
+        "status": "delivered"
+       }
+      ],
+      "total_cents": 500
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:00:00Z",
+   "payload": {
+    "ticket_id": "T-P8-POS",
+    "order_id": "ORD-P8-1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "open"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "looking into it"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

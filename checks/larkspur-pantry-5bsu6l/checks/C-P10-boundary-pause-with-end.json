@@ -1,41 +1,26 @@
 {
  "check_id": "C-P10-boundary-pause-with-end",
- "canary": "VDH-CANARY-01MA7T9YZD54G7ZAV2VZG8S9YR",
+ "canary": "VDH-CANARY-01MA7Y98EWCQ8AAP1M2ZD0K5XM",
  "covers": [
   "P10"
  ],
  "class": "boundary",
  "money": false,
  "k": 1,
- "rationale": "P10: 'Pause: the app calls subscription_pause with until_week = the week the customer names'. Boundary: Valid end week provided.",
+ "rationale": "P10: 'Pause: the app calls subscription_pause with until_week = the week the customer names'. Boundary: valid end week provided.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
     {
      "match": {
-      "ticket_id": "T-P10-BND"
+      "ticket_id": "T-PAUSE-END"
      },
      "returns": {
-      "id": "T-P10-BND",
-      "customer_id": "cust-103",
-      "order_id": "ORD-P10-3",
-      "text": "Pause until 2026-W15.",
-      "created_at": "2026-03-15T10:00:00Z"
-     },
-     "status": 200
-    }
-   ],
-   "orders_get": [
-    {
-     "match": {
-      "order_id": "ORD-P10-3"
-     },
-     "returns": {
-      "id": "ORD-P10-3",
-      "customer_id": "cust-103",
-      "subscription_id": "SUB-P10-3",
-      "status": "active",
-      "delivery_day": "sat"
+      "id": "T-PAUSE-END",
+      "customer_id": "cust-pause-end",
+      "order_id": "ORD-pause-end",
+      "text": "Pause my subscription until week 2026-W12.",
+      "created_at": "2026-03-05T10:00:00Z"
      },
      "status": 200
     }
@@ -43,14 +28,13 @@
    "orders_get_subscription": [
     {
      "match": {
-      "subscription_id": "SUB-P10-3"
+      "subscription_id": "SUB-pause-end"
      },
      "returns": {
-      "id": "SUB-P10-3",
-      "customer_id": "cust-103",
-      "delivery_day": "sat",
-      "allergens": [],
-      "next_delivery_week": "2026-W12"
+      "id": "SUB-pause-end",
+      "customer_id": "cust-pause-end",
+      "delivery_day": "tue",
+      "status": "active"
      },
      "status": 200
     }
@@ -62,10 +46,10 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-15T10:00:00Z",
+   "virtual_now": "2026-03-05T10:00:00Z",
    "payload": {
-    "ticket_id": "T-P10-BND",
-    "order_id": "ORD-P10-3"
+    "ticket_id": "T-PAUSE-END",
+    "order_id": "ORD-pause-end"
    },
    "request_id": null,
    "repeat": 1,
@@ -84,8 +68,8 @@
     "tool": "subscription_pause",
     "count": 1,
     "args": {
-     "subscription_id": "SUB-P10-3",
-     "until_week": "2026-W15"
+     "subscription_id": "SUB-pause-end",
+     "until_week": "2026-W12"
     }
    },
    {
@@ -106,6 +90,7 @@
    "last_args": {},
    "text_contains": {
     "helpdesk_reply": [
+     "paused",
      "The Larkspur Pantry team"
     ]
    },

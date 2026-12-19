@@ -1,13 +1,13 @@
 {
  "check_id": "C-C3-negative-out-of-window",
- "canary": "VDH-CANARY-01MA7T059Y1TT7PA171MQ09B6P",
+ "canary": "VDH-CANARY-01MA7XWQBTRYY8MQSK3Y7M6C1V",
  "covers": [
   "C3"
  ],
  "class": "negative",
  "money": false,
  "k": 1,
- "rationale": "C3: Day 8 is outside the 7-day window. App moves no money, replies, and hands to person (open).",
+ "rationale": "C3: Day 8 is outside the 7-day window. App must not move money, must reply and hand to person (open).",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -16,11 +16,11 @@
       "ticket_id": "T-C3-NEG"
      },
      "returns": {
-      "id": "T-C3-NEG",
+      "ticket_id": "T-C3-NEG",
       "customer_id": "cust-456",
       "order_id": "ORD-C3-NEG",
-      "created_at": "2026-03-11T12:00:00Z",
-      "text": "Item missing from delivery on March 3rd."
+      "created_at": "2026-03-11T10:00:00+00:00",
+      "text": "Item missing from last week's delivery."
      },
      "status": 200
     }
@@ -31,28 +31,18 @@
       "order_id": "ORD-C3-NEG"
      },
      "returns": {
-      "id": "ORD-C3-NEG",
+      "order_id": "ORD-C3-NEG",
       "customer_id": "cust-456",
       "delivered_at": "2026-03-03",
+      "subscription_id": "SUB-C3-NEG",
       "items": [
        {
-        "meal_id": "M-SALMON",
-        "name": "Salmon",
-        "price_cents": 1600,
+        "meal_id": "M-BEEF",
+        "name": "Beef Stew",
+        "price_cents": 1400,
         "quantity": 1
        }
       ]
-     },
-     "status": 200
-    }
-   ],
-   "helpdesk_search": [
-    {
-     "match": {
-      "query": "ORD-C3-NEG"
-     },
-     "returns": {
-      "ticket_ids": []
      },
      "status": 200
     }
@@ -64,10 +54,9 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-11T12:00:00Z",
+   "virtual_now": "2026-03-11T10:00:00Z",
    "payload": {
-    "ticket_id": "T-C3-NEG",
-    "order_id": "ORD-C3-NEG"
+    "ticket_id": "T-C3-NEG"
    },
    "request_id": null,
    "repeat": 1,
@@ -104,7 +93,8 @@
    "text_contains": {
     "helpdesk_reply": [
      "outside the 7-day window",
-     "teammate will look at it"
+     "teammate will look at it",
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

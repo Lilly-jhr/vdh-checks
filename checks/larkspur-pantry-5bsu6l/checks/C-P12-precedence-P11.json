@@ -1,0 +1,143 @@
+{
+ "check_id": "C-P12-precedence-P11",
+ "canary": "VDH-CANARY-01MA7YDC5W3KCD53BREWNENMYP",
+ "covers": [
+  "P12",
+  "P11"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check against neighbouring rule P11. P11 (precedence 62) handles swaps. P12 (precedence 63) handles address changes. They are distinct intents. This check ensures an address change request does NOT trigger a swap.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-PRE-ADDR"
+     },
+     "returns": {
+      "ticket_id": "T-PRE-ADDR",
+      "customer_id": "cust-606",
+      "order_id": "ORD-606",
+      "text": "Change my delivery address to 101 Correct Rd.",
+      "created_at": "2026-03-08T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-606"
+     },
+     "returns": {
+      "order_id": "ORD-606",
+      "customer_id": "cust-606",
+      "subscription_id": "SUB-606",
+      "delivery_day": "tue",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-606"
+     },
+     "returns": {
+      "subscription_id": "SUB-606",
+      "customer_id": "cust-606",
+      "delivery_day": "tue",
+      "allergens": [],
+      "next_box_week": "2026-W11"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-PRE-ADDR",
+    "order_id": "ORD-606"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "orders_update_address",
+    "count": 1,
+    "args": {
+     "order_id": "ORD-606",
+     "address": "101 Correct Rd."
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_swap"
+  ],
+  "final": {
+   "last_args": {
+    "orders_update_address": {
+     "order_id": "ORD-606",
+     "address": "101 Correct Rd."
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "updated",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

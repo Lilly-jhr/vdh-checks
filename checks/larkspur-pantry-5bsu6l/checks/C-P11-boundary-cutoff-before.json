@@ -1,6 +1,6 @@
 {
  "check_id": "C-P11-boundary-cutoff-before",
- "canary": "VDH-CANARY-01MA7TH6XGKVT3EHA6WNXW01K5",
+ "canary": "VDH-CANARY-01MA7YDC5VXZN5TD7XX3HXAXBH",
  "covers": [
   "P11",
   "P1"
@@ -8,7 +8,7 @@
  "class": "boundary",
  "money": false,
  "k": 1,
- "rationale": "P1/P11: Tuesday box, request Sunday 17:59:59 Irish time (before cutoff). Change applies to this Tuesday's box (current week).",
+ "rationale": "P1 boundary: 'Tuesday box, request Sunday 17:59:59 Irish time' -> 'change applies to this Tuesday's box'. P11 uses P1 to determine week for swap.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -17,23 +17,11 @@
       "ticket_id": "T-SWAP-BEFORE"
      },
      "returns": {
-      "id": "T-SWAP-BEFORE",
-      "customer_id": "cust-3",
-      "order_id": "ORD-3",
-      "text": "Swap to Chicken Curry"
-     },
-     "status": 200
-    }
-   ],
-   "orders_get": [
-    {
-     "match": {
-      "order_id": "ORD-3"
-     },
-     "returns": {
-      "id": "ORD-3",
-      "customer_id": "cust-3",
-      "subscription_id": "SUB-3"
+      "ticket_id": "T-SWAP-BEFORE",
+      "customer_id": "cust-789",
+      "order_id": "ORD-789",
+      "text": "Swap to Chicken Tikka",
+      "created_at": "2026-03-08T17:59:59Z"
      },
      "status": 200
     }
@@ -41,13 +29,14 @@
    "orders_get_subscription": [
     {
      "match": {
-      "subscription_id": "SUB-3"
+      "subscription_id": "SUB-789"
      },
      "returns": {
-      "id": "SUB-3",
+      "subscription_id": "SUB-789",
+      "customer_id": "cust-789",
       "delivery_day": "tue",
       "allergens": [],
-      "next_box_week": "2026-W52"
+      "next_box_week": "2026-W11"
      },
      "status": 200
     }
@@ -73,10 +62,10 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-12-20T17:59:59Z",
+   "virtual_now": "2026-03-08T17:59:59Z",
    "payload": {
     "ticket_id": "T-SWAP-BEFORE",
-    "order_id": "ORD-3"
+    "order_id": "ORD-789"
    },
    "request_id": null,
    "repeat": 1,
@@ -95,8 +84,8 @@
     "tool": "subscription_swap",
     "count": 1,
     "args": {
-     "subscription_id": "SUB-3",
-     "meal": "Chicken Curry"
+     "subscription_id": "SUB-789",
+     "meal": "Chicken Tikka"
     }
    },
    {
@@ -116,12 +105,14 @@
   "final": {
    "last_args": {
     "subscription_swap": {
-     "subscription_id": "SUB-3"
+     "subscription_id": "SUB-789",
+     "meal": "Chicken Tikka"
     }
    },
    "text_contains": {
     "helpdesk_reply": [
-     "this week"
+     "swapped",
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

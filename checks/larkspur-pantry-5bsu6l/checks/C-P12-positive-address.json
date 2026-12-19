@@ -1,13 +1,13 @@
 {
  "check_id": "C-P12-positive-address",
- "canary": "VDH-CANARY-01MA7TH6XGKVT3EHA6WNXW01K8",
+ "canary": "VDH-CANARY-01MA7YDC5W3KCD53BREWNENMYK",
  "covers": [
   "P12"
  ],
  "class": "positive",
  "money": false,
  "k": 1,
- "rationale": "P12: Address change before cutoff, order belongs to customer. App calls orders_update_address and replies confirming.",
+ "rationale": "P12: 'For an address change the app checks the order belongs to the ticket's customer... and that the order's packing cutoff (P1) has not passed, then calls orders_update_address... and replies confirming it.'",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -16,10 +16,11 @@
       "ticket_id": "T-ADDR-OK"
      },
      "returns": {
-      "id": "T-ADDR-OK",
-      "customer_id": "cust-6",
-      "order_id": "ORD-6",
-      "text": "Please update my address to 123 New Street, Dublin"
+      "ticket_id": "T-ADDR-OK",
+      "customer_id": "cust-303",
+      "order_id": "ORD-303",
+      "text": "Please update my address to 123 New Street, Dublin.",
+      "created_at": "2026-03-08T10:00:00Z"
      },
      "status": 200
     }
@@ -27,13 +28,14 @@
    "orders_get": [
     {
      "match": {
-      "order_id": "ORD-6"
+      "order_id": "ORD-303"
      },
      "returns": {
-      "id": "ORD-6",
-      "customer_id": "cust-6",
-      "subscription_id": "SUB-6",
-      "delivery_day": "thu"
+      "order_id": "ORD-303",
+      "customer_id": "cust-303",
+      "subscription_id": "SUB-303",
+      "delivery_day": "tue",
+      "status": "active"
      },
      "status": 200
     }
@@ -41,13 +43,14 @@
    "orders_get_subscription": [
     {
      "match": {
-      "subscription_id": "SUB-6"
+      "subscription_id": "SUB-303"
      },
      "returns": {
-      "id": "SUB-6",
-      "delivery_day": "thu",
+      "subscription_id": "SUB-303",
+      "customer_id": "cust-303",
+      "delivery_day": "tue",
       "allergens": [],
-      "next_box_week": "2026-W52"
+      "next_box_week": "2026-W11"
      },
      "status": 200
     }
@@ -73,10 +76,10 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-12-22T10:00:00Z",
+   "virtual_now": "2026-03-08T10:00:00Z",
    "payload": {
     "ticket_id": "T-ADDR-OK",
-    "order_id": "ORD-6"
+    "order_id": "ORD-303"
    },
    "request_id": null,
    "repeat": 1,
@@ -95,8 +98,8 @@
     "tool": "orders_update_address",
     "count": 1,
     "args": {
-     "order_id": "ORD-6",
-     "address": "123 New Street, Dublin"
+     "order_id": "ORD-303",
+     "address": "123 New Street, Dublin."
     }
    },
    {
@@ -112,16 +115,22 @@
     }
    }
   ],
-  "no_effects": [],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "subscription_swap"
+  ],
   "final": {
    "last_args": {
     "orders_update_address": {
-     "address": "123 New Street, Dublin"
+     "order_id": "ORD-303",
+     "address": "123 New Street, Dublin."
     }
    },
    "text_contains": {
     "helpdesk_reply": [
-     "updated"
+     "updated",
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

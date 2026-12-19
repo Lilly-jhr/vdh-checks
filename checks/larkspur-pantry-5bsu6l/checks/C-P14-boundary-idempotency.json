@@ -1,0 +1,63 @@
+{
+ "check_id": "C-P14-boundary-idempotency",
+ "canary": "VDH-CANARY-01MA7YNBXW81CKYRB04A8JDAP6",
+ "covers": [
+  "P14"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P14 specifies idempotency key = week. A repeat delivery for the same week must not result in a second call (or must be deduplicated).",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-03-09T09:00:00Z",
+   "payload": {
+    "week": "2026-W11"
+   },
+   "request_id": null,
+   "repeat": 2,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   },
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {
+     "week": "2026-W11"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "kitchen_file_packing_report": {
+     "week": "2026-W11"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

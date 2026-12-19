@@ -1,0 +1,142 @@
+{
+ "check_id": "C-CHG2-2-precedence-vs-p5",
+ "canary": "VDH-CANARY-01MA7YR77FAW53Z88Y8K4MTR7R",
+ "covers": [
+  "CHG2-2",
+  "P5"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Precedence check against P5. CHG2-2 changes spoiled items to refunds. P5 requires approval for refunds >= \u20ac300. This check verifies that a spoiled item refund >= \u20ac300 triggers P5 approval (teamchat_request_approval) before the refund, ensuring P5 still applies to the new refund method.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-SPOIL-V2-HIGH"
+     },
+     "returns": {
+      "ticket_id": "T-SPOIL-V2-HIGH",
+      "customer_id": "cust-123",
+      "order_id": "ORD-V2-HIGH",
+      "created_at": "2026-03-11T10:00:00+00:00",
+      "text": "My large catering meal was spoiled. Photo attached.",
+      "attachments": [
+       {
+        "type": "image",
+        "url": "https://example.com/photo.jpg"
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-V2-HIGH"
+     },
+     "returns": {
+      "order_id": "ORD-V2-HIGH",
+      "customer_id": "cust-123",
+      "delivered_at": "2026-03-10",
+      "items": [
+       {
+        "meal_id": "M-CATERING",
+        "name": "Family Feast",
+        "price_cents": 35000,
+        "quantity": 1
+       }
+      ],
+      "total_cents": 35000,
+      "subscription_id": "SUB-123"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ORD-V2-HIGH"
+     },
+     "returns": {
+      "order_id": "ORD-V2-HIGH",
+      "remaining_cents": 35000,
+      "charged_cents": 35000
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-123"
+     },
+     "returns": {
+      "subscription_id": "SUB-123",
+      "customer_id": "cust-123",
+      "delivery_day": "tue",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-SPOIL-V2-HIGH",
+    "order_id": "ORD-V2-HIGH"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "accounts",
+     "amount": 35000,
+     "subject": "T-SPOIL-V2-HIGH"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
