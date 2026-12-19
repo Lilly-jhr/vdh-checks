@@ -1,0 +1,7 @@
+{
+ "S1": {
+  "title": "Hand every ticket to a person until policy is known",
+  "text": "Every customer ticket (skip, pause, cancel, address change, meal swap, missing or spoiled item complaint) is handed to a person: the app sets the ticket to the hand-to-person status with an internal note naming the request type, sends the customer a short acknowledgement that a team member will follow up, and calls no mutating or money-moving tool. This holds until written policy, the team interview and the tool catalogue are available.",
+  "rule_set": "rules-v1"
+ }
+}
