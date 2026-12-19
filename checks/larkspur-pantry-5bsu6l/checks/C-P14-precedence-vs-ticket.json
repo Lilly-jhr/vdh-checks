@@ -1,0 +1,57 @@
+{
+ "check_id": "C-P14-precedence-vs-ticket",
+ "canary": "VDH-CANARY-01MA7TNK5KR7C297MBAS7HNHZX",
+ "covers": [
+  "P14",
+  "P2"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P14 (precedence 90) vs P2 (precedence 80). P14 is a schedule event, P2 is reply style for tickets. They do not conflict directly as they handle different delivery kinds. This check ensures that a schedule event does not trigger ticket handling logic (P2).",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-12-21T09:00:00Z",
+   "payload": {
+    "week": "2026-W52"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "helpdesk_reply"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

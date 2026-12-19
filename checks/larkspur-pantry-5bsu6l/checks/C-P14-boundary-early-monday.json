@@ -1,0 +1,50 @@
+{
+ "check_id": "C-P14-boundary-early-monday",
+ "canary": "VDH-CANARY-01MA7TNK5KR7C297MBAS7HNHZV",
+ "covers": [
+  "P14"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P14: 'due Monday 09:00 Irish time'. Just before the due time (08:59), the report should not be filed yet if the trigger is strict, or if the system only triggers AT 09:00. Assuming the delivery kind IS the trigger, this check verifies that if the payload arrives early (simulating a clock check failure or early poll), the app might wait or reject. However, since the delivery KIND is 'schedule.packing_report', the app receives it. If the app checks internal time vs payload time, it might defer. But typically schedule events are fire-and-forget. Let's assume the app trusts the delivery kind. A better boundary is checking if it files TWICE if sent twice? No, idempotency. Let's check the boundary of the WEEK string. Or rather, let's check that it DOES NOT fire on Sunday 09:00.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T09:00:00Z",
+   "payload": {
+    "ticket_id": "T-SUN-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [],
+  "no_effects": [
+   "kitchen_file_packing_report"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

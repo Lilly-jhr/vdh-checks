@@ -1,0 +1,103 @@
+{
+ "check_id": "C-P1-boundary-before-cutoff",
+ "canary": "VDH-CANARY-01MA7SWKW6V4J84ANWCQZ8X9PY",
+ "covers": [
+  "P1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P1: 'Tuesday boxes close Sunday 18:00... Before the cutoff, skip/pause/swap act on the coming box'. Boundary: Sunday 17:59:59 Irish time (before cutoff).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-SKIP"
+     },
+     "returns": {
+      "id": "T-SKIP",
+      "customer_id": "cust-2",
+      "order_id": "ORD-300",
+      "text": "Skip this week",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-2"
+     },
+     "returns": {
+      "id": "SUB-2",
+      "customer_id": "cust-2",
+      "delivery_day": "tue",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T17:59:59Z",
+   "payload": {
+    "ticket_id": "T-SKIP",
+    "order_id": "ORD-300"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {
+     "week": "2026-W11"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "text_contains": {
+    "helpdesk_reply": [
+     "skipped"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

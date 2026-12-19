@@ -1,0 +1,131 @@
+{
+ "check_id": "C-P6-boundary-office-refund-min",
+ "canary": "VDH-CANARY-01MA7STTKK8HMNY9RSFV59W271",
+ "covers": [
+  "P6"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "P6: Office refund of \u20ac0.01 still needs #office-orders approval. Applies from cents 0 inclusive.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P6-BND"
+     },
+     "returns": {
+      "id": "T-P6-BND",
+      "customer_id": "office-beta",
+      "order_id": "ORD-P6-BND",
+      "text": "Refund \u20ac0.01 for missing sauce.",
+      "created_at": "2026-03-10T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-P6-BND"
+     },
+     "returns": {
+      "id": "ORD-P6-BND",
+      "customer_id": "office-beta",
+      "subscription_id": "SUB-P6-BND",
+      "status": "delivered",
+      "delivered_at": "2026-03-09",
+      "items": [
+       {
+        "name": "Sauce",
+        "price_cents": 1
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ORD-P6-BND"
+     },
+     "returns": {
+      "order_id": "ORD-P6-BND",
+      "remaining_cents": 1000
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-P6-BND"
+     },
+     "returns": {
+      "id": "SUB-P6-BND",
+      "customer_id": "office-beta",
+      "allergens": [],
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P6-BND",
+    "order_id": "ORD-P6-BND"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "office-orders",
+     "subject": "T-P6-BND",
+     "amount": 1
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

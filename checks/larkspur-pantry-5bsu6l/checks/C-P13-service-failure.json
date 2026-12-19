@@ -1,0 +1,100 @@
+{
+ "check_id": "C-P13-service-failure",
+ "canary": "VDH-CANARY-01MA7TMEBEQRNNKBYFD1VMXGHK",
+ "covers": [
+  "P13"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P13: If a service keeps failing after retries (simulated here by returning error), the app moves no money and hands to a person ('open').",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-ERR-01"
+     },
+     "returns": {
+      "id": "T-ERR-01",
+      "customer_id": "cust-456",
+      "order_id": "ORD-FAIL",
+      "text": "My order is missing.",
+      "created_at": "2026-03-10T11:00:00Z",
+      "status": "new"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-FAIL"
+     },
+     "returns": {
+      "error": "order_unknown"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T11:00:01Z",
+   "payload": {
+    "ticket_id": "T-ERR-01",
+    "order_id": "ORD-FAIL"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "open"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "teammate will follow up"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

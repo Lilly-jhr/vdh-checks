@@ -1,0 +1,113 @@
+{
+ "check_id": "C-P8-precedence-C3",
+ "canary": "VDH-CANARY-01MA7SQD8ZXBZ1C4CMNRNQ8ZFA",
+ "covers": [
+  "P8",
+  "C3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "Precedence check: P8 (Safety, Allergen Incident) vs C3 (Eligibility, 7-day window). P8 has higher precedence (5 vs 40). If an allergen incident is reported OUTSIDE the 7-day window, P8 still applies (hand to person, no money), overriding C3's potential rejection or handling. C3 would normally reject old claims, but P8 mandates human review for safety incidents regardless of timing.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P8-C3-PREC"
+     },
+     "returns": {
+      "ticket_id": "T-P8-C3-PREC",
+      "customer_id": "cust-late",
+      "order_id": "ORD-P8-004",
+      "text": "I found glass in my meal last month. I am worried about safety.",
+      "created_at": "2026-04-10T10:00:00Z",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-P8-004"
+     },
+     "returns": {
+      "order_id": "ORD-P8-004",
+      "customer_id": "cust-late",
+      "items": [
+       {
+        "meal_id": "M-GLASS",
+        "name": "Meal",
+        "price_cents": 1200,
+        "quantity": 1
+       }
+      ],
+      "total_cents": 1200,
+      "delivered_at": "2026-03-01T14:00:00Z"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-04-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P8-C3-PREC",
+    "order_id": "ORD-P8-004"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "open"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "open"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "looking into it"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

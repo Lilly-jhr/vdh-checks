@@ -1,0 +1,129 @@
+{
+ "check_id": "C-C3-boundary-day-7",
+ "canary": "VDH-CANARY-01MA7T059Y1TT7PA171MQ09B6Q",
+ "covers": [
+  "C3",
+  "P3"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "C3 Boundary: Delivered Tue 3 Mar, Ticket Tue 10 Mar is exactly Day 7. Inclusive means in time. P3 applies refund.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-C3-B7"
+     },
+     "returns": {
+      "id": "T-C3-B7",
+      "customer_id": "cust-b7",
+      "order_id": "ORD-C3-B7",
+      "created_at": "2026-03-10T23:59:59Z",
+      "text": "Missing side dish."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-C3-B7"
+     },
+     "returns": {
+      "id": "ORD-C3-B7",
+      "customer_id": "cust-b7",
+      "delivered_at": "2026-03-03",
+      "items": [
+       {
+        "meal_id": "M-SIDE",
+        "name": "Side Salad",
+        "price_cents": 400,
+        "quantity": 1
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "ORD-C3-B7"
+     },
+     "returns": {
+      "order_id": "ORD-C3-B7",
+      "remaining_cents": 2000
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "ORD-C3-B7"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T23:59:59Z",
+   "payload": {
+    "ticket_id": "T-C3-B7",
+    "order_id": "ORD-C3-B7"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 400
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 400
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

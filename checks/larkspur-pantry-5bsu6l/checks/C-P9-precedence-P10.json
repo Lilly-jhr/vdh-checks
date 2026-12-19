@@ -1,0 +1,121 @@
+{
+ "check_id": "C-P9-precedence-P10",
+ "canary": "VDH-CANARY-01MA7T9YZD54G7ZAV2VZG8S9YN",
+ "covers": [
+  "P9",
+  "P10"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P9 (prec 60) vs P10 (prec 61). P9 handles 'cancel' intent. If user says 'cancel', P9 applies (skip or cancel sub), not P10 generic skip/pause logic unless clarified. Precedence check: Ensure 'cancel' doesn't trigger P10 pause/skip ambiguity if P9 defines it as skip/cancel.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P9-PREC"
+     },
+     "returns": {
+      "id": "T-P9-PREC",
+      "customer_id": "cust-prec",
+      "order_id": "ORD-P9-PREC",
+      "text": "Cancel my subscription.",
+      "created_at": "2026-03-15T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-P9-PREC"
+     },
+     "returns": {
+      "id": "ORD-P9-PREC",
+      "customer_id": "cust-prec",
+      "subscription_id": "SUB-P9-PREC",
+      "status": "active",
+      "delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-P9-PREC"
+     },
+     "returns": {
+      "id": "SUB-P9-PREC",
+      "customer_id": "cust-prec",
+      "delivery_day": "tue",
+      "allergens": [],
+      "next_delivery_week": "2026-W12"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P9-PREC",
+    "order_id": "ORD-P9-PREC"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_cancel",
+    "count": 1,
+    "args": {
+     "subscription_id": "SUB-P9-PREC"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_pause",
+   "subscription_skip"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

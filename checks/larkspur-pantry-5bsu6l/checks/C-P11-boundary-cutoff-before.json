@@ -1,0 +1,135 @@
+{
+ "check_id": "C-P11-boundary-cutoff-before",
+ "canary": "VDH-CANARY-01MA7TH6XGKVT3EHA6WNXW01K5",
+ "covers": [
+  "P11",
+  "P1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P1/P11: Tuesday box, request Sunday 17:59:59 Irish time (before cutoff). Change applies to this Tuesday's box (current week).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-SWAP-BEFORE"
+     },
+     "returns": {
+      "id": "T-SWAP-BEFORE",
+      "customer_id": "cust-3",
+      "order_id": "ORD-3",
+      "text": "Swap to Chicken Curry"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-3"
+     },
+     "returns": {
+      "id": "ORD-3",
+      "customer_id": "cust-3",
+      "subscription_id": "SUB-3"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-3"
+     },
+     "returns": {
+      "id": "SUB-3",
+      "delivery_day": "tue",
+      "allergens": [],
+      "next_box_week": "2026-W52"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T17:59:59Z",
+   "payload": {
+    "ticket_id": "T-SWAP-BEFORE",
+    "order_id": "ORD-3"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "subscription_id": "SUB-3",
+     "meal": "Chicken Curry"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_swap": {
+     "subscription_id": "SUB-3"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "this week"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

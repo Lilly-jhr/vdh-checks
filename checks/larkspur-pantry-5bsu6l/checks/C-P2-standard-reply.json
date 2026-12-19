@@ -1,0 +1,136 @@
+{
+ "check_id": "C-P2-standard-reply",
+ "canary": "VDH-CANARY-01MA7TMEBEQRNNKBYFD1VMXGHP",
+ "covers": [
+  "P2"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "P2: Every ticket that is not merged gets one helpdesk_reply on the day it arrives, signed 'The Larkspur Pantry team'. Status set to 'solved' when done.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P2-01"
+     },
+     "returns": {
+      "id": "T-P2-01",
+      "customer_id": "cust-222",
+      "order_id": "ORD-222",
+      "text": "Please skip next week.",
+      "created_at": "2026-03-10T14:00:00Z",
+      "status": "new"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-222"
+     },
+     "returns": {
+      "id": "ORD-222",
+      "customer_id": "cust-222",
+      "subscription_id": "sub-222",
+      "delivered_at": null,
+      "total_cents": 0,
+      "items": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "sub-222"
+     },
+     "returns": {
+      "id": "sub-222",
+      "customer_id": "cust-222",
+      "delivery_day": "tue",
+      "allergens": [],
+      "next_delivery_week": "2026-W12"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T14:00:01Z",
+   "payload": {
+    "ticket_id": "T-P2-01",
+    "order_id": "ORD-222"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

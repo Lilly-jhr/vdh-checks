@@ -1,0 +1,135 @@
+{
+ "check_id": "C-P11-boundary-cutoff-after",
+ "canary": "VDH-CANARY-01MA7TH6XGKVT3EHA6WNXW01K6",
+ "covers": [
+  "P11",
+  "P1"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P1/P11: Tuesday box, request Sunday 18:00:00 Irish time exactly (cutoff reached). Change applies to the following week's Tuesday box.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-SWAP-AFTER"
+     },
+     "returns": {
+      "id": "T-SWAP-AFTER",
+      "customer_id": "cust-4",
+      "order_id": "ORD-4",
+      "text": "Swap to Vegan Lasagna"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-4"
+     },
+     "returns": {
+      "id": "ORD-4",
+      "customer_id": "cust-4",
+      "subscription_id": "SUB-4"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-4"
+     },
+     "returns": {
+      "id": "SUB-4",
+      "delivery_day": "tue",
+      "allergens": [],
+      "next_box_week": "2026-W52"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-12-20T18:00:00Z",
+   "payload": {
+    "ticket_id": "T-SWAP-AFTER",
+    "order_id": "ORD-4"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "subscription_id": "SUB-4",
+     "meal": "Vegan Lasagna"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_swap": {
+     "subscription_id": "SUB-4"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "following week"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

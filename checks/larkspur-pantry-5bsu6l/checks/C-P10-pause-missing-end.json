@@ -1,0 +1,121 @@
+{
+ "check_id": "C-P10-pause-missing-end",
+ "canary": "VDH-CANARY-01MA7T9YZD54G7ZAV2VZG8S9YQ",
+ "covers": [
+  "P10"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P10: 'Pause: ... if the customer gives no end week, it replies asking until when, changes nothing and sets \"pending\"'.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P10-NEG"
+     },
+     "returns": {
+      "id": "T-P10-NEG",
+      "customer_id": "cust-102",
+      "order_id": "ORD-P10-2",
+      "text": "Pause my subscription.",
+      "created_at": "2026-03-15T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-P10-2"
+     },
+     "returns": {
+      "id": "ORD-P10-2",
+      "customer_id": "cust-102",
+      "subscription_id": "SUB-P10-2",
+      "status": "active",
+      "delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-P10-2"
+     },
+     "returns": {
+      "id": "SUB-P10-2",
+      "customer_id": "cust-102",
+      "delivery_day": "thu",
+      "allergens": [],
+      "next_delivery_week": "2026-W12"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P10-NEG",
+    "order_id": "ORD-P10-2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "pending"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_pause",
+   "subscription_skip"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "text_contains": [
+      "until when"
+     ]
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

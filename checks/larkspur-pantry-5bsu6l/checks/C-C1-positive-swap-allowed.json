@@ -1,0 +1,141 @@
+{
+ "check_id": "C-C1-positive-swap-allowed",
+ "canary": "VDH-CANARY-01MA7STTKJ5WB1VMVQGW47BJKE",
+ "covers": [
+  "C1"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "C1: If the requested meal contains none of the declared allergens, swap may proceed. The app calls subscription_swap.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-C1-POS"
+     },
+     "returns": {
+      "id": "T-C1-POS",
+      "customer_id": "cust-123",
+      "order_id": "ORD-C1-POS",
+      "text": "Please swap my next box to the Vegan Lasagna.",
+      "created_at": "2026-03-10T10:00:00Z"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "ORD-C1-POS"
+     },
+     "returns": {
+      "id": "ORD-C1-POS",
+      "customer_id": "cust-123",
+      "subscription_id": "SUB-C1-POS",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "SUB-C1-POS"
+     },
+     "returns": {
+      "id": "SUB-C1-POS",
+      "customer_id": "cust-123",
+      "allergens": [
+       "nuts",
+       "dairy"
+      ],
+      "delivery_day": "tue",
+      "next_box": {
+       "week": "2026-W11",
+       "meals": [
+        "Chicken Curry"
+       ]
+      }
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-C1-POS",
+    "order_id": "ORD-C1-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "subscription_id": "SUB-C1-POS",
+     "meal": "Vegan Lasagna"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "swapped"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
