@@ -1,0 +1,152 @@
+{
+ "check_id": "C-P7-positive-cancel",
+ "canary": "VDH-CANARY-01MA8DKMSCW26WXRKW8TM9D8Y0",
+ "covers": [
+  "P7"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "P7: When a customer asks to cancel, the app calls subscription_cancel once, replies confirming, and sets solved.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P7-POS"
+     },
+     "returns": {
+      "ticket_id": "T-P7-POS",
+      "order_id": "O-P7-POS",
+      "customer_id": "cust-103",
+      "text": "Please cancel my subscription."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P7-POS"
+     },
+     "returns": {
+      "order_id": "O-P7-POS",
+      "customer_id": "cust-103",
+      "subscription_id": "S-P7-POS"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P7-POS"
+     },
+     "returns": {
+      "subscription_id": "S-P7-POS",
+      "status": "active",
+      "allergens": [],
+      "next_delivery_week": "2026-W12"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "order:O-P7-POS customer:cust-103"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P7-POS",
+    "order_id": "O-P7-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_cancel",
+    "count": 1,
+    "args": {
+     "subscription_id": "S-P7-POS"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "subscription_swap",
+   "subscription_pause",
+   "subscription_skip"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "text": {
+      "$contains": "The Larkspur Pantry team"
+     }
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "cancel"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

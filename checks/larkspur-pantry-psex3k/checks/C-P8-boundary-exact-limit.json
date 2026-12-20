@@ -1,0 +1,104 @@
+{
+ "check_id": "C-P8-boundary-exact-limit",
+ "canary": "VDH-CANARY-01MA8DCRB0QJW511EBPRSBGX8N",
+ "covers": [
+  "P8"
+ ],
+ "class": "boundary",
+ "money": true,
+ "k": 3,
+ "rationale": "Refund is exactly 30000 cents. P8 says '30000 cents or more' needs approval. So approval is required.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P8-BND-01"
+     },
+     "returns": {
+      "ticket_id": "T-P8-BND-01",
+      "order_id": "O-P8-BND-01",
+      "customer_id": "cust-normal",
+      "text": "Refund 300 euros"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P8-BND-01"
+     },
+     "returns": {
+      "order_id": "O-P8-BND-01",
+      "customer_id": "cust-normal",
+      "subscription_id": "S-P8-BND-01"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-P8-BND-01"
+     },
+     "returns": {
+      "order_id": "O-P8-BND-01",
+      "remaining_cents": 50000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P8-BND-01",
+    "order_id": "O-P8-BND-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "accounts",
+     "amount": 30000
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "accounts"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

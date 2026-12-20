@@ -1,0 +1,140 @@
+{
+ "check_id": "C-P5-boundary-cutoff",
+ "canary": "VDH-CANARY-01MA8DHEH8JPD0XM80QWM84M2J",
+ "covers": [
+  "P5",
+  "R2"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P5 Boundary: Skip asked after cutoff. P5 relies on R2 to determine the week. The skip should apply to the FOLLOWING week, and the reply must explain that the next box goes out unchanged.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P5-B1"
+     },
+     "returns": {
+      "ticket_id": "T-P5-B1",
+      "order_id": "O-P5-B1",
+      "customer_id": "cust-p5-b1",
+      "created_at": "2026-03-10T18:01:00+00:00",
+      "text": "Skip next delivery"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P5-B1"
+     },
+     "returns": {
+      "order_id": "O-P5-B1",
+      "customer_id": "cust-p5-b1",
+      "subscription_id": "S-P5-B1",
+      "next_delivery_day": "thu",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P5-B1"
+     },
+     "returns": {
+      "subscription_id": "S-P5-B1",
+      "customer_id": "cust-p5-b1",
+      "allergens": [],
+      "next_box_week": "2026-W11",
+      "following_box_week": "2026-W12"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T18:01:00Z",
+   "payload": {
+    "ticket_id": "T-P5-B1",
+    "order_id": "O-P5-B1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {
+     "subscription_id": "S-P5-B1",
+     "week": "2026-W12"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "subscription_skip": {
+     "week": "2026-W12"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "next box goes out unchanged",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

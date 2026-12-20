@@ -1,0 +1,115 @@
+{
+ "check_id": "C-P15-precedence-p12-spoiled-outside-window",
+ "canary": "VDH-CANARY-01MA8DWJE15B8J3Y7R9CG1RVDA",
+ "covers": [
+  "P15",
+  "P12",
+  "R3"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "R3 states claims past 7 days are handed to a person. P15 is the catch-all for handing to a person. P12 does not apply because R3 eligibility failed. The check ensures that a spoiled claim outside the window triggers P15 (escalation) rather than P12 (credit).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-LATE-SPOIL"
+     },
+     "returns": {
+      "id": "T-LATE-SPOIL",
+      "order_id": "O-LATE-SPOIL",
+      "customer_id": "cust-204",
+      "created_at": "2026-03-22T12:00:01Z",
+      "text": "Spoiled meal.",
+      "attachments": [
+       {
+        "type": "image/jpeg",
+        "url": "https://example.com/p.jpg"
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-LATE-SPOIL"
+     },
+     "returns": {
+      "id": "O-LATE-SPOIL",
+      "customer_id": "cust-204",
+      "subscription_id": "S-204",
+      "delivered_at": "2026-03-14T12:00:00Z",
+      "items": [
+       {
+        "meal_name": "Soup",
+        "price_cents": 800
+       }
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-22T12:00:01Z",
+   "payload": {
+    "ticket_id": "T-LATE-SPOIL",
+    "order_id": "O-LATE-SPOIL"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {
+     "ticket_id": "T-LATE-SPOIL"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "ticket_id": "T-LATE-SPOIL",
+     "status": "closed"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "follow up"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

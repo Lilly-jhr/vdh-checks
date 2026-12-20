@@ -1,0 +1,170 @@
+{
+ "check_id": "C-P10-boundary-at-cutoff",
+ "canary": "VDH-CANARY-01MA8DQRST4S5YRTHDM3GGJ63N",
+ "covers": [
+  "P10"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P10/R2 Boundary: Swap received Sunday 18:00:00 (at cutoff) -> box closed; applies to following week's box; subscription_swap called for next week.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P10-B2"
+     },
+     "returns": {
+      "ticket_id": "T-P10-B2",
+      "order_id": "O-P10-B2",
+      "customer_id": "cust-204",
+      "created_at": "2026-03-08T18:00:00Z",
+      "text": "Swap to Fish Tacos"
+     },
+     "status": 200
+    },
+    {
+     "match": {},
+     "returns": {
+      "error": "ticket_unknown"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P10-B2"
+     },
+     "returns": {
+      "order_id": "O-P10-B2",
+      "customer_id": "cust-204",
+      "subscription_id": "S-P10-B2",
+      "next_delivery_day": "tue",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P10-B2"
+     },
+     "returns": {
+      "subscription_id": "S-P10-B2",
+      "allergens": [],
+      "next_box_week": "2026-W11",
+      "current_meal": "Beef Bolognese"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "order:O-P10-B2 customer:cust-204"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ],
+   "policy_list": [
+    {
+     "match": {},
+     "returns": {
+      "pages": [
+       {
+        "id": "allergens",
+        "title": "Allergens",
+        "updated": "2026-02-01"
+       }
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T18:00:00Z",
+   "payload": {
+    "ticket_id": "T-P10-B2",
+    "order_id": "O-P10-B2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_swap",
+    "count": 1,
+    "args": {
+     "subscription_id": "S-P10-B2",
+     "meal": "Fish Tacos"
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team",
+     "following week"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

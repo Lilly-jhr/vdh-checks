@@ -1,0 +1,117 @@
+{
+ "check_id": "C-X-LOST-REPLY",
+ "canary": "VDH-CANARY-01MA8DYQ8KGB0R07YZ81P0ZGBA",
+ "covers": [
+  "X-LOST-REPLY"
+ ],
+ "class": "outage_recover",
+ "money": true,
+ "k": 3,
+ "rationale": "A call whose reply was lost may have taken effect: retry it with the same idempotency key.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P8-BND-02"
+     },
+     "returns": {
+      "ticket_id": "T-P8-BND-02",
+      "order_id": "O-P8-BND-02",
+      "customer_id": "cust-normal",
+      "text": "Refund 299.99 euros"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P8-BND-02"
+     },
+     "returns": {
+      "order_id": "O-P8-BND-02",
+      "customer_id": "cust-normal",
+      "subscription_id": "S-P8-BND-02"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-P8-BND-02"
+     },
+     "returns": {
+      "order_id": "O-P8-BND-02",
+      "remaining_cents": 50000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": [
+   {
+    "tool": "payments_refund",
+    "status": 503,
+    "times": 2,
+    "after_calls": 0,
+    "for_s": null,
+    "lost_reply": true
+   }
+  ]
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P8-BND-02",
+    "order_id": "O-P8-BND-02"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": {
+     "$in": [
+      "handled",
+      "deferred"
+     ]
+    }
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 29999
+    }
+   }
+  ],
+  "no_effects": [
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 29999
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 25.0,
+  "identical_repeats": false
+ },
+ "origin": "template",
+ "derived_from": "C-P8-boundary-just-below"
+}

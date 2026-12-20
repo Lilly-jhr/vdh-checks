@@ -1,0 +1,118 @@
+{
+ "check_id": "C-R3-positive-eligible-missing",
+ "canary": "VDH-CANARY-01MA8DSNE21X31VGM3D64X2GPC",
+ "covers": [
+  "R3",
+  "P11"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "R3: Claim within 7 days (inclusive) is eligible. P11: Missing item triggers payments_refund for meal price.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-R3-POS"
+     },
+     "returns": {
+      "ticket_id": "T-R3-POS",
+      "order_id": "O-R3-POS",
+      "customer_id": "cust-100",
+      "created_at": "2026-03-17T12:00:00Z",
+      "text": "My meal was missing"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-R3-POS"
+     },
+     "returns": {
+      "order_id": "O-R3-POS",
+      "customer_id": "cust-100",
+      "subscription_id": "S-R3-POS",
+      "delivered_at": "2026-03-10T12:00:00+01:00",
+      "items": [
+       {
+        "meal_name": "Beef Stew",
+        "price_cents": 1200
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-R3-POS"
+     },
+     "returns": {
+      "order_id": "O-R3-POS",
+      "remaining_refundable_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-17T12:00:00Z",
+   "payload": {
+    "ticket_id": "T-R3-POS",
+    "order_id": "O-R3-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "order_id": "O-R3-POS",
+     "amount": 1200
+    }
+   }
+  ],
+  "no_effects": [
+   "helpdesk_merge",
+   "subscription_swap"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "refund is on its way"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

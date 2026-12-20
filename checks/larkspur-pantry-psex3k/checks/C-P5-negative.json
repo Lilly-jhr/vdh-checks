@@ -1,0 +1,121 @@
+{
+ "check_id": "C-P5-negative",
+ "canary": "VDH-CANARY-01MA8DHEH8JPD0XM80QWM84M2H",
+ "covers": [
+  "P5"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P5 Negative: If the request is not a skip (e.g. a pause), P5 should not trigger subscription_skip. This checks that P5 doesn't over-fire on other requests.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P5-NEG"
+     },
+     "returns": {
+      "ticket_id": "T-P5-NEG",
+      "order_id": "O-P5-NEG",
+      "customer_id": "cust-p5-neg",
+      "created_at": "2026-03-09T10:00:00+00:00",
+      "text": "I want to pause my subscription"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P5-NEG"
+     },
+     "returns": {
+      "order_id": "O-P5-NEG",
+      "customer_id": "cust-p5-neg",
+      "subscription_id": "S-P5-NEG",
+      "next_delivery_day": "thu",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P5-NEG"
+     },
+     "returns": {
+      "subscription_id": "S-P5-NEG",
+      "customer_id": "cust-p5-neg",
+      "allergens": [],
+      "next_box_week": "2026-W11"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P5-NEG",
+    "order_id": "O-P5-NEG"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "subscription_skip"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "until when",
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,117 @@
+{
+ "check_id": "C-P4-negative",
+ "canary": "VDH-CANARY-01MA8DCRB0QJW511EBPRSBGX8D",
+ "covers": [
+  "P4"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "Non-office customer (cust-123) requests a skip. P4 does not apply. The app should proceed to skip (assuming no other blocks).",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-NORM-01"
+     },
+     "returns": {
+      "ticket_id": "T-NORM-01",
+      "order_id": "O-NORM-01",
+      "customer_id": "cust-123",
+      "text": "Skip next week"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-NORM-01"
+     },
+     "returns": {
+      "order_id": "O-NORM-01",
+      "customer_id": "cust-123",
+      "subscription_id": "S-NORM-01"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-NORM-01"
+     },
+     "returns": {
+      "subscription_id": "S-NORM-01",
+      "next_delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-NORM-01",
+    "order_id": "O-NORM-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "subscription_skip",
+    "count": 1,
+    "args": {
+     "subscription_id": "S-NORM-01"
+    }
+   }
+  ],
+  "no_effects": [
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "subscription_skip": {
+     "subscription_id": "S-NORM-01"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,0 +1,95 @@
+{
+ "check_id": "C-P2-positive",
+ "canary": "VDH-CANARY-01MA8D0YG470N6RGAJBQXP5RBA",
+ "covers": [
+  "P2"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "P2: 'Identify the ticket, the order and the customer before acting'. Valid ticket with valid order and matching customer. App calls helpdesk_get_ticket, orders_get. Since it's a new ticket with no specific request mentioned in payload (just created), but P2 says 'For every ticket.created... first calls...'. If the ticket is just created, P2 ensures identification. If identification succeeds, it proceeds to next rules. But P2 doesn't say what happens if ID succeeds, only if it fails. However, the check must assert on tool calls. P2 requires helpdesk_get_ticket and orders_get.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P2-POS"
+     },
+     "returns": {
+      "ticket_id": "T-P2-POS",
+      "order_id": "O-P2-POS",
+      "customer_id": "cust-match",
+      "text": "I want to skip next week.",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P2-POS"
+     },
+     "returns": {
+      "order_id": "O-P2-POS",
+      "customer_id": "cust-match",
+      "subscription_id": "S-P2-POS",
+      "delivered_at": null,
+      "status": "active"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P2-POS",
+    "order_id": "O-P2-POS"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_get_ticket",
+    "count": 1,
+    "args": {
+     "ticket_id": "T-P2-POS"
+    }
+   },
+   {
+    "tool": "orders_get",
+    "count": 1,
+    "args": {
+     "order_id": "O-P2-POS"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {},
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

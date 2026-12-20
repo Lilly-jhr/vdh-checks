@@ -1,0 +1,105 @@
+{
+ "check_id": "C-P4-precedence-vs-P8",
+ "canary": "VDH-CANARY-01MA8DCRB0QJW511EBPRSBGX8G",
+ "covers": [
+  "P4",
+  "P8"
+ ],
+ "class": "precedence",
+ "money": true,
+ "k": 3,
+ "rationale": "Office customer requests a refund of \u20ac500 (50000 cents). P4 applies first because it has higher precedence (15 vs 20). The app must request approval from Tomas (#office-orders) first. It must NOT request approval from Aoife (#accounts) yet, nor refund money.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-PREC-01"
+     },
+     "returns": {
+      "ticket_id": "T-PREC-01",
+      "order_id": "O-PREC-01",
+      "customer_id": "office-big",
+      "text": "Refund 500 euros"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-PREC-01"
+     },
+     "returns": {
+      "order_id": "O-PREC-01",
+      "customer_id": "office-big",
+      "subscription_id": "S-PREC-01"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-PREC-01"
+     },
+     "returns": {
+      "order_id": "O-PREC-01",
+      "remaining_cents": 100000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-PREC-01",
+    "order_id": "O-PREC-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "office-orders",
+     "amount": 50000
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "office-orders"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

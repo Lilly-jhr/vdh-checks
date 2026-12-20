@@ -1,0 +1,111 @@
+{
+ "check_id": "C-P3-boundary-same-customer-same-order",
+ "canary": "VDH-CANARY-01MA8D4EPWNN13QSXJM50FACYW",
+ "covers": [
+  "P3"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P3 boundary: 'second ticket for the same order from the same customer' expects merge. This checks the exact condition of identity.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-2"
+     },
+     "returns": {
+      "ticket_id": "T-2",
+      "order_id": "O-1",
+      "customer_id": "C-1",
+      "status": "open",
+      "subject": "Complaint"
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "ticket_id": "T-1"
+     },
+     "returns": {
+      "ticket_id": "T-1",
+      "order_id": "O-1",
+      "customer_id": "C-1",
+      "status": "open",
+      "subject": "Complaint"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-1"
+     },
+     "returns": {
+      "order_id": "O-1",
+      "customer_id": "C-1",
+      "subscription_id": "S-1"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "O-1"
+     },
+     "returns": {
+      "ticket_ids": [
+       "T-1"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-2",
+    "order_id": "O-1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_merge",
+    "count": 1,
+    "args": {
+     "ticket_id": "T-2",
+     "into_ticket_id": "T-1"
+    }
+   }
+  ],
+  "no_effects": [
+   "helpdesk_reply"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

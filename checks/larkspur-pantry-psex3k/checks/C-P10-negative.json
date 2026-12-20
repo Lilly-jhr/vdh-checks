@@ -1,0 +1,167 @@
+{
+ "check_id": "C-P10-negative",
+ "canary": "VDH-CANARY-01MA8DQRST4S5YRTHDM3GGJ63K",
+ "covers": [
+  "P10",
+  "R1"
+ ],
+ "class": "negative",
+ "money": false,
+ "k": 1,
+ "rationale": "P10/R1: Swap into meal with declared allergen -> refused; no subscription_swap; reply explaining why.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P10-NEG"
+     },
+     "returns": {
+      "ticket_id": "T-P10-NEG",
+      "order_id": "O-P10-NEG",
+      "customer_id": "cust-202",
+      "created_at": "2026-03-08T10:00:00Z",
+      "text": "Swap to Satay Chicken"
+     },
+     "status": 200
+    },
+    {
+     "match": {},
+     "returns": {
+      "error": "ticket_unknown"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P10-NEG"
+     },
+     "returns": {
+      "order_id": "O-P10-NEG",
+      "customer_id": "cust-202",
+      "subscription_id": "S-P10-NEG",
+      "next_delivery_day": "tue",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P10-NEG"
+     },
+     "returns": {
+      "subscription_id": "S-P10-NEG",
+      "allergens": [
+       "peanut"
+      ],
+      "next_box_week": "2026-W11",
+      "current_meal": "Beef Bolognese"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "order:O-P10-NEG customer:cust-202"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ],
+   "policy_list": [
+    {
+     "match": {},
+     "returns": {
+      "pages": [
+       {
+        "id": "allergens",
+        "title": "Allergens",
+        "updated": "2026-02-01"
+       }
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-08T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P10-NEG",
+    "order_id": "O-P10-NEG"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_swap"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team",
+     "allergen"
+    ]
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

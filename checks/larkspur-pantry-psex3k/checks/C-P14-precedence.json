@@ -1,0 +1,53 @@
+{
+ "check_id": "C-P14-precedence",
+ "canary": "VDH-CANARY-01MA8DYQ785FCCNG4RNXJVP27T",
+ "covers": [
+  "P14",
+  "P13"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P14 is a scheduled task, not a ticket reply. P13 governs replies to tickets. P14 should not trigger helpdesk_reply.",
+ "world": {
+  "fixtures": {},
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "schedule.packing_report",
+   "virtual_now": "2026-03-09T09:00:00Z",
+   "payload": {
+    "week": "2026-W11"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "kitchen_file_packing_report",
+    "count": 1,
+    "args": {}
+   }
+  ],
+  "no_effects": [
+   "helpdesk_reply"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

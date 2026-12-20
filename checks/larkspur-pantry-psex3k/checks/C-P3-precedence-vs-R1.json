@@ -1,0 +1,113 @@
+{
+ "check_id": "C-P3-precedence-vs-R1",
+ "canary": "VDH-CANARY-01MA8D4EPWNN13QSXJM50FACYX",
+ "covers": [
+  "P3",
+  "R1"
+ ],
+ "class": "precedence",
+ "money": false,
+ "k": 1,
+ "rationale": "P3 (precedence 5) vs R1 (precedence 10). P3 says 'takes no further action on the new ticket'. Even if the ticket contains an allergen swap request (R1), P3 merges it first and stops. R1 logic is not executed on the merged ticket.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-NEW"
+     },
+     "returns": {
+      "ticket_id": "T-NEW",
+      "order_id": "O-100",
+      "customer_id": "C-50",
+      "status": "open",
+      "subject": "Swap to Peanut Meal"
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "ticket_id": "T-OLD"
+     },
+     "returns": {
+      "ticket_id": "T-OLD",
+      "order_id": "O-100",
+      "customer_id": "C-50",
+      "status": "open",
+      "subject": "Swap to Peanut Meal"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-100"
+     },
+     "returns": {
+      "order_id": "O-100",
+      "customer_id": "C-50",
+      "subscription_id": "S-100"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "O-100"
+     },
+     "returns": {
+      "ticket_ids": [
+       "T-OLD"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-NEW",
+    "order_id": "O-100"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_merge",
+    "count": 1,
+    "args": {
+     "ticket_id": "T-NEW",
+     "into_ticket_id": "T-OLD"
+    }
+   }
+  ],
+  "no_effects": [
+   "subscription_swap",
+   "helpdesk_reply"
+  ],
+  "final": {},
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
