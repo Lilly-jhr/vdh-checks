@@ -1,0 +1,139 @@
+{
+ "check_id": "C-CHG2-2-positive",
+ "canary": "VDH-CANARY-01MA8GYNG46BZT9ER80V19G7N6",
+ "covers": [
+  "CHG2-2"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "CHG2-2 states spoiled items with a photo are refunded to the card instead of credited. A spoiled claim with a photo should trigger payments_refund, not payments_issue_credit.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-CHG2-POS"
+     },
+     "returns": {
+      "ticket_id": "T-CHG2-POS",
+      "order_id": "O-CHG2",
+      "customer_id": "cust-std",
+      "created_at": "2026-03-11T10:00:00+00:00",
+      "text": "Spoiled meal",
+      "attachments": [
+       {
+        "type": "image",
+        "url": "http://example.com/photo.jpg"
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-CHG2"
+     },
+     "returns": {
+      "order_id": "O-CHG2",
+      "customer_id": "cust-std",
+      "subscription_id": "S-CHG2",
+      "delivered_at": "2026-03-10T12:00:00+00:00",
+      "status": "delivered"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-CHG2"
+     },
+     "returns": {
+      "subscription_id": "S-CHG2",
+      "allergens": [],
+      "next_delivery_day": "tue"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-CHG2"
+     },
+     "returns": {
+      "order_id": "O-CHG2",
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 12:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-CHG2-POS",
+    "order_id": "O-CHG2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_refund",
+    "count": 1,
+    "args": {
+     "amount": 1200
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_issue_credit"
+  ],
+  "final": {
+   "last_args": {
+    "payments_refund": {
+     "amount": 1200
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

@@ -1,6 +1,6 @@
 {
  "check_id": "C-P14-precedence",
- "canary": "VDH-CANARY-01MA8DYQ785FCCNG4RNXJVP27T",
+ "canary": "VDH-CANARY-01MA8GR3GDW4PCMQ0P5BX9XBK7",
  "covers": [
   "P14",
   "P13"
@@ -8,7 +8,7 @@
  "class": "precedence",
  "money": false,
  "k": 1,
- "rationale": "P14 is a scheduled task, not a ticket reply. P13 governs replies to tickets. P14 should not trigger helpdesk_reply.",
+ "rationale": "P14 (precedence 80) vs P13 (precedence 90). P14 triggers a tool call (kitchen_file_packing_report). P13 governs replies. Since P14 does not require a reply to the user (it's a background job), P13 should not trigger a helpdesk_reply. This checks that the scheduling rule doesn't inadvertently trigger customer-facing reply rules.",
  "world": {
   "fixtures": {},
   "caps": {},
@@ -37,13 +37,23 @@
    {
     "tool": "kitchen_file_packing_report",
     "count": 1,
-    "args": {}
+    "args": {
+     "week": "2026-W11"
+    }
    }
   ],
   "no_effects": [
    "helpdesk_reply"
   ],
-  "final": {},
+  "final": {
+   "last_args": {
+    "kitchen_file_packing_report": {
+     "week": "2026-W11"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false

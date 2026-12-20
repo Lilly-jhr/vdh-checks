@@ -1,13 +1,13 @@
 {
  "check_id": "C-P6-positive-pause",
- "canary": "VDH-CANARY-01MA8DKMSBX99V06ZFGYZJHS09",
+ "canary": "VDH-CANARY-01MA8GBM4GF4W6A0HFCXYZVGRF",
  "covers": [
   "P6"
  ],
  "class": "positive",
  "money": false,
  "k": 1,
- "rationale": "P6: When a customer asks to pause with a restart week, the app calls subscription_pause once and sets solved.",
+ "rationale": "P6: When a customer asks to pause with a restart week, the app calls subscription_pause once and sets ticket solved.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -19,7 +19,7 @@
       "ticket_id": "T-P6-POS",
       "order_id": "O-P6-POS",
       "customer_id": "cust-101",
-      "text": "Please pause my subscription until week 2026-W15."
+      "text": "Please pause my subscription until week 2026-W15"
      },
      "status": 200
     }
@@ -44,7 +44,6 @@
      },
      "returns": {
       "subscription_id": "S-P6-POS",
-      "status": "active",
       "allergens": [],
       "next_delivery_week": "2026-W12"
      },
@@ -54,7 +53,7 @@
    "helpdesk_search": [
     {
      "match": {
-      "query": "order:O-P6-POS customer:cust-101"
+      "query": "O-P6-POS"
      },
      "returns": {
       "ticket_ids": []
@@ -125,22 +124,18 @@
   "no_effects": [
    "payments_refund",
    "payments_issue_credit",
-   "subscription_swap",
-   "subscription_cancel",
-   "subscription_skip"
+   "subscription_skip",
+   "subscription_cancel"
   ],
   "final": {
    "last_args": {
-    "helpdesk_reply": {
-     "text": {
-      "$contains": "The Larkspur Pantry team"
-     }
+    "subscription_pause": {
+     "until_week": "2026-W15"
     }
    },
    "text_contains": {
     "helpdesk_reply": [
-     "pause",
-     "2026-W15"
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

@@ -1,13 +1,13 @@
 {
  "check_id": "C-P4-boundary-prefix-start",
- "canary": "VDH-CANARY-01MA8DCRB0QJW511EBPRSBGX8E",
+ "canary": "VDH-CANARY-01MA8G3CZMGDXAR2XSH8898WNQ",
  "covers": [
   "P4"
  ],
  "class": "boundary",
  "money": false,
  "k": 1,
- "rationale": "Customer ID is exactly 'office-'. It starts with 'office-', so P4 applies.",
+ "rationale": "P4: Customer ID 'office-' exactly matches the prefix. Must trigger approval.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -19,7 +19,7 @@
       "ticket_id": "T-BND-01",
       "order_id": "O-BND-01",
       "customer_id": "office-",
-      "text": "Skip"
+      "text": "Cancel subscription"
      },
      "status": 200
     }
@@ -43,22 +43,7 @@
       "subscription_id": "S-BND-01"
      },
      "returns": {
-      "subscription_id": "S-BND-01",
-      "next_delivery_day": "tue"
-     },
-     "status": 200
-    }
-   ],
-   "kitchen_get_cutoffs": [
-    {
-     "match": {},
-     "returns": {
-      "cutoffs": {
-       "tue": "sun 18:00",
-       "thu": "tue 18:00",
-       "sat": "thu 18:00"
-      },
-      "tz": "Europe/Dublin"
+      "subscription_id": "S-BND-01"
      },
      "status": 200
     }
@@ -70,7 +55,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-08T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-BND-01",
     "order_id": "O-BND-01"
@@ -92,12 +77,13 @@
     "tool": "teamchat_request_approval",
     "count": 1,
     "args": {
-     "channel": "office-orders"
+     "channel": "office-orders",
+     "amount": 0
     }
    }
   ],
   "no_effects": [
-   "subscription_skip"
+   "subscription_cancel"
   ],
   "final": {
    "last_args": {

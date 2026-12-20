@@ -1,26 +1,27 @@
 {
  "check_id": "C-P13-negative",
- "canary": "VDH-CANARY-01MA8DYQ785FCCNG4RNXJVP27W",
+ "canary": "VDH-CANARY-01MA8GR3GDW4PCMQ0P5BX9XBK9",
  "covers": [
-  "P13",
-  "P3"
+  "P13"
  ],
  "class": "negative",
  "money": false,
  "k": 1,
- "rationale": "P13 states 'No reply is sent on a merged ticket'. P3 merges duplicate tickets.",
+ "rationale": "P13: 'No reply is sent on a merged ticket.' P3 merges duplicates. We create a duplicate ticket T-DUP-2 which should be merged into T-DUP-1. No reply should be sent for T-DUP-2.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
     {
      "match": {
-      "ticket_id": "T-202"
+      "ticket_id": "T-DUP-2"
      },
      "returns": {
-      "id": "T-202",
-      "order_id": "O-202",
-      "customer_id": "cust-202",
+      "ticket_id": "T-DUP-2",
+      "order_id": "O-DUP-1",
+      "customer_id": "cust-dup-1",
       "subject": "Missing meal",
+      "body": "My meal was missing.",
+      "status": "open",
       "created_at": "2026-03-09T11:00:00Z"
      },
      "status": 200
@@ -29,11 +30,11 @@
    "helpdesk_search": [
     {
      "match": {
-      "query": "O-202"
+      "query": "O-DUP-1"
      },
      "returns": {
       "ticket_ids": [
-       "T-201"
+       "T-DUP-1"
       ]
      },
      "status": 200
@@ -42,12 +43,13 @@
    "orders_get": [
     {
      "match": {
-      "order_id": "O-202"
+      "order_id": "O-DUP-1"
      },
      "returns": {
-      "id": "O-202",
-      "customer_id": "cust-202",
-      "subscription_id": "S-202"
+      "order_id": "O-DUP-1",
+      "customer_id": "cust-dup-1",
+      "subscription_id": "S-DUP-1",
+      "status": "active"
      },
      "status": 200
     }
@@ -61,8 +63,8 @@
    "kind": "ticket.created",
    "virtual_now": "2026-03-09T11:00:00Z",
    "payload": {
-    "ticket_id": "T-202",
-    "order_id": "O-202"
+    "ticket_id": "T-DUP-2",
+    "order_id": "O-DUP-1"
    },
    "request_id": null,
    "repeat": 1,
@@ -80,13 +82,24 @@
    {
     "tool": "helpdesk_merge",
     "count": 1,
-    "args": {}
+    "args": {
+     "ticket_id": "T-DUP-2",
+     "into_ticket_id": "T-DUP-1"
+    }
    }
   ],
   "no_effects": [
    "helpdesk_reply"
   ],
-  "final": {},
+  "final": {
+   "last_args": {
+    "helpdesk_merge": {
+     "ticket_id": "T-DUP-2"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false

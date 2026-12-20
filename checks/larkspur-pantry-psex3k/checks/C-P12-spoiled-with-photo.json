@@ -1,0 +1,138 @@
+{
+ "check_id": "C-P12-spoiled-with-photo",
+ "canary": "VDH-CANARY-01MA8GN98NTHY2575XTJEQ12JM",
+ "covers": [
+  "P12"
+ ],
+ "class": "positive",
+ "money": true,
+ "k": 3,
+ "rationale": "P12: 'For a spoiled-item claim within R3 with a photo attached, the app calls payments_issue_credit... replies confirming the credit and sets the ticket solved.'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-SPOIL-01"
+     },
+     "returns": {
+      "ticket_id": "T-SPOIL-01",
+      "order_id": "O-SPOIL-01",
+      "customer_id": "cust-99",
+      "created_at": "2026-03-15T10:00:00+00:00",
+      "text": "My meal was spoiled.",
+      "attachments": [
+       {
+        "type": "image/jpeg",
+        "url": "https://example.com/photo.jpg"
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-SPOIL-01"
+     },
+     "returns": {
+      "order_id": "O-SPOIL-01",
+      "customer_id": "cust-99",
+      "subscription_id": "S-SPOIL-01",
+      "delivered_at": "2026-03-14T12:00:00+00:00",
+      "items": [
+       {
+        "meal_name": "Beef Stew",
+        "price_cents": 1200
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-SPOIL-01"
+     },
+     "returns": {
+      "order_id": "O-SPOIL-01",
+      "remaining_cents": 5000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-SPOIL-01",
+    "order_id": "O-SPOIL-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "payments_issue_credit",
+    "count": 1,
+    "args": {
+     "order_id": "O-SPOIL-01",
+     "amount": 1200
+    }
+   },
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "subscription_swap",
+   "teamchat_request_approval"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "text": {
+      "$contains": "The Larkspur Pantry team"
+     }
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "credit"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

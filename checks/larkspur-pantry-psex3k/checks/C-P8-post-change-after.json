@@ -1,0 +1,115 @@
+{
+ "check_id": "C-P8-post-change-after",
+ "canary": "VDH-CANARY-01MA8G3CZNTDGZQZQMB76FX771",
+ "covers": [
+  "P8"
+ ],
+ "class": "post_change",
+ "money": true,
+ "k": 3,
+ "rationale": "P8 exists in rules-v2. Just after v2 effective_from, P8 v2 applies. 300 EUR refund needs accounts approval.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P8-V2"
+     },
+     "returns": {
+      "ticket_id": "T-P8-V2",
+      "order_id": "O-P8-V2",
+      "customer_id": "cust-std",
+      "text": "Refund 300 EUR"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P8-V2"
+     },
+     "returns": {
+      "order_id": "O-P8-V2",
+      "customer_id": "cust-std",
+      "subscription_id": "S-P8-V2"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P8-V2"
+     },
+     "returns": {
+      "subscription_id": "S-P8-V2"
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-P8-V2"
+     },
+     "returns": {
+      "order_id": "O-P8-V2",
+      "remaining_cents": 50000
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T13:00:01Z",
+   "payload": {
+    "ticket_id": "T-P8-V2",
+    "order_id": "O-P8-V2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "accounts",
+     "amount": 30000
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "channel": "accounts"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

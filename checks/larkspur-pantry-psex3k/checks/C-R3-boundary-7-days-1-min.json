@@ -1,0 +1,106 @@
+{
+ "check_id": "C-R3-boundary-7-days-1-min",
+ "canary": "VDH-CANARY-01MA8GHWQ4XAZG163PNQ1VKKEF",
+ "covers": [
+  "R3"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "R3: Claim at 7 days + 1 minute is outside window. No money, hand to person.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-R3-BND2"
+     },
+     "returns": {
+      "ticket_id": "T-R3-BND2",
+      "order_id": "O-R3-BND2",
+      "customer_id": "cust-101",
+      "created_at": "2026-03-18T12:01:00+00:00",
+      "text": "Missing meal."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-R3-BND2"
+     },
+     "returns": {
+      "order_id": "O-R3-BND2",
+      "customer_id": "cust-101",
+      "subscription_id": "S-R3-BND2",
+      "delivered_at": "2026-03-11T12:00:00+00:00",
+      "status": "delivered",
+      "items": []
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "O-R3-BND2"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-18T12:01:00Z",
+   "payload": {
+    "ticket_id": "T-R3-BND2",
+    "order_id": "O-R3-BND2"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "closed"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {},
+   "text_contains": {
+    "helpdesk_reply": [
+     "follow up"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

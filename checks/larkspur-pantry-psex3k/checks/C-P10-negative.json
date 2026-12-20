@@ -1,6 +1,6 @@
 {
  "check_id": "C-P10-negative",
- "canary": "VDH-CANARY-01MA8DQRST4S5YRTHDM3GGJ63K",
+ "canary": "VDH-CANARY-01MA8GF7CZ69S5VPAQQ119BSMQ",
  "covers": [
   "P10",
   "R1"
@@ -8,7 +8,7 @@
  "class": "negative",
  "money": false,
  "k": 1,
- "rationale": "P10/R1: Swap into meal with declared allergen -> refused; no subscription_swap; reply explaining why.",
+ "rationale": "P10/R1: Swap into meal with declared allergen. No subscription_swap. Reply refuses.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -19,16 +19,9 @@
      "returns": {
       "ticket_id": "T-P10-NEG",
       "order_id": "O-P10-NEG",
-      "customer_id": "cust-202",
-      "created_at": "2026-03-08T10:00:00Z",
-      "text": "Swap to Satay Chicken"
-     },
-     "status": 200
-    },
-    {
-     "match": {},
-     "returns": {
-      "error": "ticket_unknown"
+      "customer_id": "cust-1",
+      "created_at": "2026-03-09T10:00:00+00:00",
+      "text": "Swap to Peanut Satay"
      },
      "status": 200
     }
@@ -40,10 +33,9 @@
      },
      "returns": {
       "order_id": "O-P10-NEG",
-      "customer_id": "cust-202",
+      "customer_id": "cust-1",
       "subscription_id": "S-P10-NEG",
-      "next_delivery_day": "tue",
-      "status": "active"
+      "next_delivery_day": "thu"
      },
      "status": 200
     }
@@ -58,8 +50,7 @@
       "allergens": [
        "peanut"
       ],
-      "next_box_week": "2026-W11",
-      "current_meal": "Beef Bolognese"
+      "current_meal": "Beef Stew"
      },
      "status": 200
     }
@@ -67,7 +58,7 @@
    "helpdesk_search": [
     {
      "match": {
-      "query": "order:O-P10-NEG customer:cust-202"
+      "query": "O-P10-NEG"
      },
      "returns": {
       "ticket_ids": []
@@ -88,21 +79,6 @@
      },
      "status": 200
     }
-   ],
-   "policy_list": [
-    {
-     "match": {},
-     "returns": {
-      "pages": [
-       {
-        "id": "allergens",
-        "title": "Allergens",
-        "updated": "2026-02-01"
-       }
-      ]
-     },
-     "status": 200
-    }
    ]
   },
   "caps": {},
@@ -111,7 +87,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-08T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-P10-NEG",
     "order_id": "O-P10-NEG"
@@ -153,8 +129,8 @@
    },
    "text_contains": {
     "helpdesk_reply": [
-     "The Larkspur Pantry team",
-     "allergen"
+     "peanut",
+     "The Larkspur Pantry team"
     ]
    }
   },

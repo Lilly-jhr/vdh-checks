@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-MISSING-ID",
- "canary": "VDH-CANARY-01MA8DYQ8NRYF81M1213F69HBC",
+ "canary": "VDH-CANARY-01MA8GYNJ0K9KYCZX0C83GYN8N",
  "covers": [
   "X-MISSING-ID"
  ],
@@ -18,13 +18,14 @@
      "returns": {
       "ticket_id": "T-P8-BND-02",
       "order_id": "",
-      "customer_id": "cust-normal",
-      "text": "Refund 299.99 euros"
+      "customer_id": "cust-std",
+      "text": "Refund 299.99 EUR"
      },
      "status": 200
     }
    ],
    "orders_get": [],
+   "orders_get_subscription": [],
    "payments_get": []
   },
   "caps": {},
@@ -33,7 +34,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-08T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-P8-BND-02",
     "order_id": ""
@@ -66,5 +67,5 @@
   "identical_repeats": false
  },
  "origin": "template",
- "derived_from": "C-P8-boundary-just-below"
+ "derived_from": "C-P8-boundary-under-limit"
 }

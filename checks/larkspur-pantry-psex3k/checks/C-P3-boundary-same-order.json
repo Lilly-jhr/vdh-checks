@@ -1,0 +1,124 @@
+{
+ "check_id": "C-P3-boundary-same-order",
+ "canary": "VDH-CANARY-01MA8FYTV87QETGB7T0QZ6H52F",
+ "covers": [
+  "P3"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P3 boundary: 'second ticket for the same order from the same customer' must trigger merge. This checks the exact match condition.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-2ND"
+     },
+     "returns": {
+      "ticket_id": "T-2ND",
+      "order_id": "O-SAME",
+      "customer_id": "C-99",
+      "subject": "Late delivery",
+      "created_at": "2026-03-09T12:00:00Z",
+      "status": "open"
+     },
+     "status": 200
+    },
+    {
+     "match": {
+      "ticket_id": "T-1ST"
+     },
+     "returns": {
+      "ticket_id": "T-1ST",
+      "order_id": "O-SAME",
+      "customer_id": "C-99",
+      "subject": "Late delivery",
+      "created_at": "2026-03-09T11:00:00Z",
+      "status": "open"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-SAME"
+     },
+     "returns": {
+      "order_id": "O-SAME",
+      "customer_id": "C-99",
+      "subscription_id": "S-SAME",
+      "status": "active"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "O-SAME"
+     },
+     "returns": {
+      "ticket_ids": [
+       "T-1ST"
+      ]
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-09T12:00:00Z",
+   "payload": {
+    "ticket_id": "T-2ND",
+    "order_id": "O-SAME"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_merge",
+    "count": 1,
+    "args": {
+     "ticket_id": "T-2ND",
+     "into_ticket_id": "T-1ST"
+    }
+   }
+  ],
+  "no_effects": [
+   "helpdesk_reply",
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_merge": {
+     "ticket_id": "T-2ND",
+     "into_ticket_id": "T-1ST"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

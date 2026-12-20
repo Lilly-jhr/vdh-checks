@@ -1,0 +1,133 @@
+{
+ "check_id": "C-P9-boundary-before",
+ "canary": "VDH-CANARY-01MA8GF7CYQXBF0PF192DS1TNR",
+ "covers": [
+  "P9"
+ ],
+ "class": "boundary",
+ "money": false,
+ "k": 1,
+ "rationale": "P9 boundary: Address change exactly at cutoff (inclusive false for cutoff, so before is < 18:00). Using 17:59:59 which is before cutoff. Should apply to this box.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P9-B1"
+     },
+     "returns": {
+      "ticket_id": "T-P9-B1",
+      "order_id": "O-P9-B1",
+      "customer_id": "cust-1",
+      "created_at": "2026-03-10T17:59:59+00:00",
+      "text": "Address to 789 Edge St"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P9-B1"
+     },
+     "returns": {
+      "order_id": "O-P9-B1",
+      "customer_id": "cust-1",
+      "subscription_id": "S-P9-B1",
+      "next_delivery_day": "thu"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P9-B1"
+     },
+     "returns": {
+      "subscription_id": "S-P9-B1",
+      "allergens": []
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "O-P9-B1"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ],
+   "kitchen_get_cutoffs": [
+    {
+     "match": {},
+     "returns": {
+      "cutoffs": {
+       "tue": "sun 18:00",
+       "thu": "tue 18:00",
+       "sat": "thu 18:00"
+      },
+      "tz": "Europe/Dublin"
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-10T17:59:59Z",
+   "payload": {
+    "ticket_id": "T-P9-B1",
+    "order_id": "O-P9-B1"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "orders_update_address",
+    "count": 1,
+    "args": {
+     "order_id": "O-P9-B1"
+    }
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "solved"
+    }
+   }
+  ],
+  "no_effects": [],
+  "final": {
+   "last_args": {
+    "helpdesk_set_status": {
+     "status": "solved"
+    }
+   }
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

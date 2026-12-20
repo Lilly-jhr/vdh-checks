@@ -1,6 +1,6 @@
 {
  "check_id": "C-P7-boundary-after-cutoff",
- "canary": "VDH-CANARY-01MA8DKMSCW26WXRKW8TM9D8Y1",
+ "canary": "VDH-CANARY-01MA8GBM4HXANSKFYSQ69NBTR6",
  "covers": [
   "P7",
   "R2"
@@ -8,7 +8,7 @@
  "class": "boundary",
  "money": false,
  "k": 1,
- "rationale": "P7/R2 Boundary: Cancel received after the next box's cutoff. App calls subscription_cancel, replies that next box still goes out, no refund. Cutoff for Tuesday is Sunday 18:00. Ticket at Sunday 18:01 is after cutoff.",
+ "rationale": "P7/R2: Cancel received after the next box's cutoff (Tuesday delivery, cutoff Sunday 18:00). Ticket created Sunday 18:01. App cancels subscription but informs customer next box still goes out and is not refunded.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
@@ -20,7 +20,7 @@
       "ticket_id": "T-P7-BND",
       "order_id": "O-P7-BND",
       "customer_id": "cust-104",
-      "text": "Cancel my subscription."
+      "text": "Cancel my subscription"
      },
      "status": 200
     }
@@ -45,7 +45,6 @@
      },
      "returns": {
       "subscription_id": "S-P7-BND",
-      "status": "active",
       "allergens": [],
       "next_delivery_week": "2026-W11",
       "next_delivery_day": "tue"
@@ -56,7 +55,7 @@
    "helpdesk_search": [
     {
      "match": {
-      "query": "order:O-P7-BND customer:cust-104"
+      "query": "O-P7-BND"
      },
      "returns": {
       "ticket_ids": []
@@ -129,16 +128,15 @@
   ],
   "final": {
    "last_args": {
-    "helpdesk_reply": {
-     "text": {
-      "$contains": "The Larkspur Pantry team"
-     }
+    "subscription_cancel": {
+     "subscription_id": "S-P7-BND"
     }
    },
    "text_contains": {
     "helpdesk_reply": [
-     "cancel",
-     "still goes out"
+     "still goes out",
+     "not refunded",
+     "The Larkspur Pantry team"
     ]
    },
    "sum_args": {}

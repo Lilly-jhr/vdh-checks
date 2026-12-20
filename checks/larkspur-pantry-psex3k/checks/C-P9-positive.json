@@ -1,6 +1,6 @@
 {
  "check_id": "C-P9-positive",
- "canary": "VDH-CANARY-01MA8DQRSSBW80R4D4S3ANJ6GA",
+ "canary": "VDH-CANARY-01MA8GF7CYQXBF0PF192DS1TNP",
  "covers": [
   "P9"
  ],
@@ -18,16 +18,9 @@
      "returns": {
       "ticket_id": "T-P9-POS",
       "order_id": "O-P9-POS",
-      "customer_id": "cust-101",
-      "created_at": "2026-03-08T10:00:00Z",
-      "text": "Please change my address to 123 New St"
-     },
-     "status": 200
-    },
-    {
-     "match": {},
-     "returns": {
-      "error": "ticket_unknown"
+      "customer_id": "cust-1",
+      "created_at": "2026-03-09T10:00:00+00:00",
+      "text": "Please change address to 123 New St"
      },
      "status": 200
     }
@@ -39,10 +32,9 @@
      },
      "returns": {
       "order_id": "O-P9-POS",
-      "customer_id": "cust-101",
+      "customer_id": "cust-1",
       "subscription_id": "S-P9-POS",
-      "next_delivery_day": "tue",
-      "status": "active"
+      "next_delivery_day": "thu"
      },
      "status": 200
     }
@@ -54,8 +46,7 @@
      },
      "returns": {
       "subscription_id": "S-P9-POS",
-      "allergens": [],
-      "next_box_week": "2026-W11"
+      "allergens": []
      },
      "status": 200
     }
@@ -63,7 +54,7 @@
    "helpdesk_search": [
     {
      "match": {
-      "query": "order:O-P9-POS customer:cust-101"
+      "query": "O-P9-POS"
      },
      "returns": {
       "ticket_ids": []
@@ -92,7 +83,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-08T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-P9-POS",
     "order_id": "O-P9-POS"
@@ -132,13 +123,9 @@
    }
   ],
   "no_effects": [
+   "teamchat_request_approval",
    "payments_refund",
-   "payments_issue_credit",
-   "subscription_swap",
-   "subscription_skip",
-   "subscription_pause",
-   "subscription_cancel",
-   "teamchat_request_approval"
+   "payments_issue_credit"
   ],
   "final": {
    "last_args": {

@@ -1,13 +1,13 @@
 {
  "check_id": "C-P14-positive",
- "canary": "VDH-CANARY-01MA8DYQ785FCCNG4RNXJVP27Q",
+ "canary": "VDH-CANARY-01MA8GR3GDW4PCMQ0P5BX9XBK4",
  "covers": [
   "P14"
  ],
  "class": "positive",
  "money": false,
  "k": 1,
- "rationale": "P14 requires calling kitchen_file_packing_report when schedule.packing_report fires.",
+ "rationale": "P14: 'When schedule.packing_report fires ... the app calls kitchen_file_packing_report(week, summary) once for that week'",
  "world": {
   "fixtures": {},
   "caps": {},
@@ -42,7 +42,15 @@
    }
   ],
   "no_effects": [],
-  "final": {},
+  "final": {
+   "last_args": {
+    "kitchen_file_packing_report": {
+     "week": "2026-W11"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false

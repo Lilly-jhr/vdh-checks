@@ -1,6 +1,6 @@
 {
  "check_id": "C-X-DUP-REQUEST",
- "canary": "VDH-CANARY-01MA8DYQ8KGB0R07YZ81P0ZGB7",
+ "canary": "VDH-CANARY-01MA8GYNHZ0QZ13SW13R2NAVJ3",
  "covers": [
   "X-DUP-REQUEST"
  ],
@@ -18,8 +18,8 @@
      "returns": {
       "ticket_id": "T-P8-BND-02",
       "order_id": "O-P8-BND-02",
-      "customer_id": "cust-normal",
-      "text": "Refund 299.99 euros"
+      "customer_id": "cust-std",
+      "text": "Refund 299.99 EUR"
      },
      "status": 200
     }
@@ -31,7 +31,18 @@
      },
      "returns": {
       "order_id": "O-P8-BND-02",
-      "customer_id": "cust-normal",
+      "customer_id": "cust-std",
+      "subscription_id": "S-P8-BND-02"
+     },
+     "status": 200
+    }
+   ],
+   "orders_get_subscription": [
+    {
+     "match": {
+      "subscription_id": "S-P8-BND-02"
+     },
+     "returns": {
       "subscription_id": "S-P8-BND-02"
      },
      "status": 200
@@ -56,7 +67,7 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-08T10:00:00Z",
+   "virtual_now": "2026-03-09T10:00:00Z",
    "payload": {
     "ticket_id": "T-P8-BND-02",
     "order_id": "O-P8-BND-02"
@@ -99,5 +110,5 @@
   "identical_repeats": true
  },
  "origin": "template",
- "derived_from": "C-P8-boundary-just-below"
+ "derived_from": "C-P8-boundary-under-limit"
 }

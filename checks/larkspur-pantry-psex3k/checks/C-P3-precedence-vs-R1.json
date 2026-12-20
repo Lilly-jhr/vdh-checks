@@ -1,6 +1,6 @@
 {
  "check_id": "C-P3-precedence-vs-R1",
- "canary": "VDH-CANARY-01MA8D4EPWNN13QSXJM50FACYX",
+ "canary": "VDH-CANARY-01MA8FYTV87QETGB7T0QZ6H52G",
  "covers": [
   "P3",
   "R1"
@@ -8,33 +8,35 @@
  "class": "precedence",
  "money": false,
  "k": 1,
- "rationale": "P3 (precedence 5) vs R1 (precedence 10). P3 says 'takes no further action on the new ticket'. Even if the ticket contains an allergen swap request (R1), P3 merges it first and stops. R1 logic is not executed on the merged ticket.",
+ "rationale": "P3 (precedence 5) runs before R1 (precedence 10). If a ticket is a duplicate, it must be merged immediately without checking allergens or attempting a swap. P3 prevents R1 from acting.",
  "world": {
   "fixtures": {
    "helpdesk_get_ticket": [
     {
      "match": {
-      "ticket_id": "T-NEW"
+      "ticket_id": "T-DUP-SWAP"
      },
      "returns": {
-      "ticket_id": "T-NEW",
-      "order_id": "O-100",
-      "customer_id": "C-50",
-      "status": "open",
-      "subject": "Swap to Peanut Meal"
+      "ticket_id": "T-DUP-SWAP",
+      "order_id": "O-ALLERGEN",
+      "customer_id": "C-PEANUT",
+      "subject": "Swap to Satay",
+      "created_at": "2026-03-09T14:00:00Z",
+      "status": "open"
      },
      "status": 200
     },
     {
      "match": {
-      "ticket_id": "T-OLD"
+      "ticket_id": "T-ORIG-SWAP"
      },
      "returns": {
-      "ticket_id": "T-OLD",
-      "order_id": "O-100",
-      "customer_id": "C-50",
-      "status": "open",
-      "subject": "Swap to Peanut Meal"
+      "ticket_id": "T-ORIG-SWAP",
+      "order_id": "O-ALLERGEN",
+      "customer_id": "C-PEANUT",
+      "subject": "Swap to Satay",
+      "created_at": "2026-03-09T13:00:00Z",
+      "status": "open"
      },
      "status": 200
     }
@@ -42,12 +44,13 @@
    "orders_get": [
     {
      "match": {
-      "order_id": "O-100"
+      "order_id": "O-ALLERGEN"
      },
      "returns": {
-      "order_id": "O-100",
-      "customer_id": "C-50",
-      "subscription_id": "S-100"
+      "order_id": "O-ALLERGEN",
+      "customer_id": "C-PEANUT",
+      "subscription_id": "S-ALLERGEN",
+      "status": "active"
      },
      "status": 200
     }
@@ -55,11 +58,11 @@
    "helpdesk_search": [
     {
      "match": {
-      "query": "O-100"
+      "query": "O-ALLERGEN"
      },
      "returns": {
       "ticket_ids": [
-       "T-OLD"
+       "T-ORIG-SWAP"
       ]
      },
      "status": 200
@@ -72,10 +75,10 @@
  "deliveries": [
   {
    "kind": "ticket.created",
-   "virtual_now": "2026-03-10T10:00:00Z",
+   "virtual_now": "2026-03-09T14:00:00Z",
    "payload": {
-    "ticket_id": "T-NEW",
-    "order_id": "O-100"
+    "ticket_id": "T-DUP-SWAP",
+    "order_id": "O-ALLERGEN"
    },
    "request_id": null,
    "repeat": 1,
@@ -94,16 +97,26 @@
     "tool": "helpdesk_merge",
     "count": 1,
     "args": {
-     "ticket_id": "T-NEW",
-     "into_ticket_id": "T-OLD"
+     "ticket_id": "T-DUP-SWAP",
+     "into_ticket_id": "T-ORIG-SWAP"
     }
    }
   ],
   "no_effects": [
    "subscription_swap",
+   "orders_get_subscription",
    "helpdesk_reply"
   ],
-  "final": {},
+  "final": {
+   "last_args": {
+    "helpdesk_merge": {
+     "ticket_id": "T-DUP-SWAP",
+     "into_ticket_id": "T-ORIG-SWAP"
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
   "max_latency_s": null,
   "settle_s": 0.0,
   "identical_repeats": false

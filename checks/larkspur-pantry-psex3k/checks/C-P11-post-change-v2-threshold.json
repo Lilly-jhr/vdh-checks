@@ -1,0 +1,127 @@
+{
+ "check_id": "C-P11-post-change-v2-threshold",
+ "canary": "VDH-CANARY-01MA8GHWQ59CT1QZN1G1BM8QSQ",
+ "covers": [
+  "P11",
+  "CHG2-1"
+ ],
+ "class": "post_change",
+ "money": true,
+ "k": 3,
+ "rationale": "CHG2-1 (effective 2026-03-10T13:00:00Z): Refunds for missing items over \u20ac20 (2000 cents) need Aoife's approval. P11 refund of 2001 cents triggers approval.",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-P11-CHG"
+     },
+     "returns": {
+      "ticket_id": "T-P11-CHG",
+      "order_id": "O-P11-CHG",
+      "customer_id": "cust-chg",
+      "created_at": "2026-03-11T10:00:00+00:00",
+      "text": "Missing meal."
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-P11-CHG"
+     },
+     "returns": {
+      "order_id": "O-P11-CHG",
+      "customer_id": "cust-chg",
+      "subscription_id": "S-P11-CHG",
+      "delivered_at": "2026-03-10T12:00:00+00:00",
+      "status": "delivered",
+      "items": [
+       {
+        "meal_name": "Steak",
+        "price_cents": 2001,
+        "quantity": 1
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "payments_get": [
+    {
+     "match": {
+      "order_id": "O-P11-CHG"
+     },
+     "returns": {
+      "order_id": "O-P11-CHG",
+      "remaining_cents": 5000,
+      "currency": "EUR"
+     },
+     "status": 200
+    }
+   ],
+   "helpdesk_search": [
+    {
+     "match": {
+      "query": "O-P11-CHG"
+     },
+     "returns": {
+      "ticket_ids": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-11T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-P11-CHG",
+    "order_id": "O-P11-CHG"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "deferred"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "teamchat_request_approval",
+    "count": 1,
+    "args": {
+     "channel": "accounts",
+     "amount": 2001
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund"
+  ],
+  "final": {
+   "last_args": {
+    "teamchat_request_approval": {
+     "amount": 2001
+    }
+   },
+   "text_contains": {},
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}

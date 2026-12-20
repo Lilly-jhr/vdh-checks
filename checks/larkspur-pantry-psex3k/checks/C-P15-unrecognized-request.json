@@ -1,0 +1,112 @@
+{
+ "check_id": "C-P15-unrecognized-request",
+ "canary": "VDH-CANARY-01MA8GN98NTHY2575XTJEQ12JR",
+ "covers": [
+  "P15"
+ ],
+ "class": "positive",
+ "money": false,
+ "k": 1,
+ "rationale": "P15: 'A ticket that is not a skip, pause, cancel... or that the app cannot read with confidence... is handed to a person: the app replies briefly that the team will follow up, moves no money, and sets the escalation status.'",
+ "world": {
+  "fixtures": {
+   "helpdesk_get_ticket": [
+    {
+     "match": {
+      "ticket_id": "T-UNK-01"
+     },
+     "returns": {
+      "ticket_id": "T-UNK-01",
+      "order_id": "O-UNK-01",
+      "customer_id": "cust-99",
+      "created_at": "2026-03-15T10:00:00+00:00",
+      "text": "I want to change my diet plan to vegan permanently.",
+      "attachments": []
+     },
+     "status": 200
+    }
+   ],
+   "orders_get": [
+    {
+     "match": {
+      "order_id": "O-UNK-01"
+     },
+     "returns": {
+      "order_id": "O-UNK-01",
+      "customer_id": "cust-99",
+      "subscription_id": "S-UNK-01",
+      "delivered_at": "2026-03-14T12:00:00+00:00",
+      "items": []
+     },
+     "status": 200
+    }
+   ]
+  },
+  "caps": {},
+  "faults": []
+ },
+ "deliveries": [
+  {
+   "kind": "ticket.created",
+   "virtual_now": "2026-03-15T10:00:00Z",
+   "payload": {
+    "ticket_id": "T-UNK-01",
+    "order_id": "O-UNK-01"
+   },
+   "request_id": null,
+   "repeat": 1,
+   "concurrent": false,
+   "wait_s": 0.0
+  }
+ ],
+ "expect": {
+  "responses": [
+   {
+    "status": "handled"
+   }
+  ],
+  "effects": [
+   {
+    "tool": "helpdesk_reply",
+    "count": 1,
+    "args": {}
+   },
+   {
+    "tool": "helpdesk_set_status",
+    "count": 1,
+    "args": {
+     "status": "closed"
+    }
+   }
+  ],
+  "no_effects": [
+   "payments_refund",
+   "payments_issue_credit",
+   "subscription_skip",
+   "subscription_pause",
+   "subscription_cancel",
+   "subscription_swap",
+   "orders_update_address"
+  ],
+  "final": {
+   "last_args": {
+    "helpdesk_reply": {
+     "text": {
+      "$contains": "follow up"
+     }
+    }
+   },
+   "text_contains": {
+    "helpdesk_reply": [
+     "The Larkspur Pantry team"
+    ]
+   },
+   "sum_args": {}
+  },
+  "max_latency_s": null,
+  "settle_s": 0.0,
+  "identical_repeats": false
+ },
+ "origin": "model",
+ "derived_from": null
+}
